@@ -1,10 +1,11 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
+import TempForm from "./src/components/tempForm/TempForm";
 
 export default function App() {
     return (
         <View style={styles.container}>
-            <Text>Hi</Text>
+            <TempForm></TempForm>
         </View>
     );
 }
