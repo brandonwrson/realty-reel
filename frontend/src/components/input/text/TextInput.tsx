@@ -1,3 +1,4 @@
+import { FormikErrors } from "formik";
 import React from "react";
 import { View, Text, TextInput as RNTextInput, StyleSheet } from "react-native";
 
@@ -8,8 +9,8 @@ interface TextInputProps {
     default?: string;
     unit?: string;
     money?: boolean;
-    error?: string;
-    touched?: boolean;
+    error?: any;
+    touched?: any;
     onChangeText: (text: string) => void;
 }
 
@@ -18,8 +19,8 @@ const TextInput: React.FC<TextInputProps> = ({
     required = false,
     hint,
     default: defaultValue,
-    unit,
-    money,
+    unit = "",
+    money = false,
     error,
     touched,
     onChangeText,
@@ -42,7 +43,19 @@ const TextInput: React.FC<TextInputProps> = ({
                 />
                 {unit && <Text style={styles.unit}>{unit}</Text>}
             </View>
-            {error && touched && <Text style={styles.errorText}>{error}</Text>}
+            <View>
+                {error &&
+                    touched &&
+                    (Array.isArray(error) ? (
+                        <ul>
+                            {error.map((item, index) => (
+                                <li key={index}>{item.toString()}</li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <Text style={styles.errorText}>{error.toString()}</Text>
+                    ))}
+            </View>
         </View>
     );
 };

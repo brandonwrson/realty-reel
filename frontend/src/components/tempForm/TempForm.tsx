@@ -2,6 +2,7 @@ import React from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import TextInput from "../input/text/TextInput";
+import TextArea from "../input/textarea/TextArea";
 
 interface TempFormProps {
     // Add any props for TempForm here if needed
@@ -9,7 +10,7 @@ interface TempFormProps {
 
 const TempForm: React.FC<TempFormProps> = () => {
     const validationSchema = Yup.object({
-        fieldName: Yup.string().required("This field is required"),
+        fieldName: Yup.number().required(),
         // Add more validation rules here
     });
 
@@ -25,17 +26,28 @@ const TempForm: React.FC<TempFormProps> = () => {
     });
 
     return (
-        <TextInput
-            title="Field Name"
-            required
-            hint="Type something..."
-            default=""
-            unit=""
-            money={false}
-            error={formik.errors.fieldName}
-            touched={formik.touched.fieldName}
-            onChangeText={formik.handleChange("fieldName")}
-        />
+        <>
+            <TextInput
+                title="Field Name"
+                required
+                hint="Type something..."
+                default="Value"
+                unit=""
+                money={false}
+                error={formik.errors.fieldName}
+                touched={formik.touched.fieldName}
+                onChangeText={formik.handleChange("fieldName")}
+            />
+            <TextArea
+                title="Field Name"
+                required
+                hint="Type something..."
+                default="Value"
+                error={formik.errors.fieldName}
+                touched={formik.touched.fieldName}
+                onChangeText={formik.handleChange("fieldName")}
+            />
+        </>
     );
 };
 
