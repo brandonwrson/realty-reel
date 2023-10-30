@@ -31,7 +31,7 @@ const TextInput: React.FC<TextInputProps> = ({
                 {title} {required && <Text style={styles.required}>*</Text>}
             </Text>
             <View style={styles.inputContainer}>
-                {money && <Text style={styles.dollarSign}>$</Text>}
+                {money && <Text>$</Text>}
                 <RNTextInput
                     style={[
                         styles.input,
@@ -62,30 +62,31 @@ const TextInput: React.FC<TextInputProps> = ({
 
 const styles = StyleSheet.create({
     container: {
-        marginBottom: 16,
+        marginBottom: 0,
     },
     title: {
-        fontSize: 16,
-        marginBottom: 8,
+        fontSize: 15,
+        marginBottom: 5,
+        fontWeight: "600",
+        paddingLeft: 10,
+        paddingRight: 10,
     },
     required: {
-        color: "red",
+        color: "#006EB8",
+        fontWeight: "600",
+        fontSize: 20,
+        height: 18,
     },
     inputContainer: {
         flexDirection: "row",
-        alignItems: "center",
-        borderWidth: 1,
-        borderRadius: 4,
-        borderColor: "#ccc",
-        paddingLeft: 8,
-    },
-    dollarSign: {
-        fontSize: 16,
+        borderRadius: 10,
+        backgroundColor: "rgba(0, 0, 0, 0.40)",
+        boxShadow: "0px 0px 20px 0px rgba(0, 0, 0, 0.07) inset",
     },
     input: {
         flex: 1,
-        fontSize: 16,
-        padding: 8,
+        fontSize: 15,
+        padding: 10,
     },
     inputError: {
         borderColor: "red",
