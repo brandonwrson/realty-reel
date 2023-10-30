@@ -19,3 +19,6 @@ Then feel free to submit a PR with the squashed commmits.
 
 ## Backend ReadMe
 Go [here](flask) to learn about running the backend locally
+
+## Frontend ReadMe
+Go [here](frontend) to learn about running the frontend locally
