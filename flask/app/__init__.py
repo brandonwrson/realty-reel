@@ -10,7 +10,6 @@ from app.namespaces import *
 import app.endpoints.auth as auth
 
 import app.db as db
-import app.clean as clean
 
 def create_app(test_config=None):
     # create and configure the app
@@ -36,7 +35,6 @@ def create_app(test_config=None):
         pass
     
     db.init_app(app)
-    clean.init_app(app)
 
     api.add_namespace(auth_ns)
     app.before_request(auth.load_logged_in_user)
