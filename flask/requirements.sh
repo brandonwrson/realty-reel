@@ -4,7 +4,7 @@ echo "Welcome to Realty Reel!"
 
 echo "Update existing packages"
 
-mamba update --all -y
+# mamba update --all -y
 
 echo "Installing PyPy 7.3 and Python 3.9"
 
@@ -18,6 +18,8 @@ echo "Installing supporting packages"
 
 mamba install flask-restx=1.0 -y
 mamba install python-dotenv=1.0 -y
+mamba install sqlalchemy=2.0 -y
+mamba install flask-sqlalchemy=3.0 -y
 
 echo "Installing testing packages"
 
