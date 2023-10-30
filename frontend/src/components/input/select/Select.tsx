@@ -1,6 +1,6 @@
 import React from "react";
-import { View, Text, StyleSheet} from "react-native";
-import { Picker } from '@react-native-picker/picker';
+import { View, Text, StyleSheet } from "react-native";
+import { Picker } from "@react-native-picker/picker";
 
 interface SelectProps {
     title: string;
@@ -9,9 +9,9 @@ interface SelectProps {
     default?: string;
     unit?: string;
     money?: boolean;
-    error?: string;
-    touched?: boolean;
-    items: { label: string; value: string}[];
+    error?: any;
+    touched?: any;
+    items: { label: string; value: string }[];
     onValueChange: (text: string) => void;
 }
 
@@ -34,10 +34,17 @@ const Select: React.FC<SelectProps> = ({
             </Text>
             <View>
                 {money && <Text style={styles.dollarSign}>$</Text>}
-                <Picker selectedValue={defaultValue} onValueChange={(value) => onValueChange(value)}>
-                {items.map((item) => (
-                    <Picker.Item key={item.value} label={item.label} value={item.value} />
-                ))}
+                <Picker
+                    selectedValue={defaultValue}
+                    onValueChange={(value) => onValueChange(value)}
+                >
+                    {items.map((item) => (
+                        <Picker.Item
+                            key={item.value}
+                            label={item.label}
+                            value={item.value}
+                        />
+                    ))}
                 </Picker>
                 {unit && <Text style={styles.unit}>{unit}</Text>}
             </View>
@@ -88,4 +95,3 @@ const styles = StyleSheet.create({
 });
 
 export default Select;
-
