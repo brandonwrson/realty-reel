@@ -1,9 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import TextInput from "../input/text/TextInput";
 import TextArea from "../input/textarea/TextArea";
 import Select from "../input/select/Select";
+import Chip from "../input/chip/Chip";
 
 interface TempFormProps {
     // Add any props for TempForm here if needed
@@ -35,7 +36,7 @@ const TempForm: React.FC<TempFormProps> = () => {
             // ZipCode: "",
             // HousingType: "",
             // Beds: "",
-            // Baths: "",
+            // Ba ths: "",
             // Rent: "",
             // Features: "",
         },
@@ -45,8 +46,15 @@ const TempForm: React.FC<TempFormProps> = () => {
         },
     });
 
+
     return (
         <>
+            <Chip
+                label={"test1"}
+            ></Chip>
+            <Chip
+                label={"test3"}
+            ></Chip>
             <TextInput
                 title="Address Line 1"
                 required
