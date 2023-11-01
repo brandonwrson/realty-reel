@@ -40,6 +40,7 @@ const Select: React.FC<SelectProps> = ({
                         error && touched ? styles.inputError : null,
                     ]}
                     selectedValue={defaultValue}
+                    placeholder={hint}
                     onValueChange={(value) => onValueChange(value)}
                 >
                     {items.map((item) => (
@@ -62,17 +63,18 @@ const styles = StyleSheet.create({
         marginBottom: 0,
     },
     title: {
+        color: "#FFF",
+        fontFamily: "Inter",
         fontSize: 15,
-        marginBottom: 5,
+        fontStyle: "normal",
         fontWeight: "600",
-        paddingLeft: 10,
-        paddingRight: 10,
     },
     required: {
         color: "#006EB8",
         fontWeight: "600",
         fontSize: 20,
-        height: 18,
+        position: "relative",
+        top: 5,
     },
     inputContainer: {
         flexDirection: "row",
@@ -86,6 +88,7 @@ const styles = StyleSheet.create({
         padding: 10,
         backgroundColor: "rgba(0, 0, 0, 0)",
         border: "none",
+        color: "#FFF",
     },
     inputError: {
         borderColor: "red",

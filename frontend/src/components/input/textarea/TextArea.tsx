@@ -35,7 +35,7 @@ const TextArea: React.FC<TextAreaProps> = ({
                         error && touched ? styles.inputError : null,
                     ]}
                     placeholder={hint}
-                    placeholderTextColor="white"
+                    placeholderTextColor="#696969"
                     defaultValue={defaultValue}
                     onChangeText={onChangeText}
                 />
@@ -62,17 +62,18 @@ const styles = StyleSheet.create({
         marginBottom: 0,
     },
     title: {
+        color: "#FFF",
+        fontFamily: "Inter",
         fontSize: 15,
-        marginBottom: 5,
+        fontStyle: "normal",
         fontWeight: "600",
-        paddingLeft: 10,
-        paddingRight: 10,
     },
     required: {
         color: "#006EB8",
         fontWeight: "600",
         fontSize: 20,
-        height: 18,
+        position: "relative",
+        top: 5,
     },
     inputContainer: {
         flexDirection: "row",
@@ -85,6 +86,7 @@ const styles = StyleSheet.create({
         fontSize: 15,
         padding: 10,
         height: 100,
+        color: "#FFF",
     },
     inputError: {
         borderColor: "red",
