@@ -5,29 +5,39 @@ import { Chip as PaperChip } from 'react-native-paper';
 interface ChipProps {
     label: string;
     selected: boolean;
+    title?: string;
+    required?: boolean;
+    unit?: string;
+    money?: boolean;
+    error?: any;
     onPress: () => void;
 }
 
 const Chip: React.FC<ChipProps> = ({
     label,
     selected,
+    title,
+    required = false,
+    unit,
+    money,
+    error,
     onPress
 }) => {
-
-
     return (
         <View style={styles.container}>
-                <PaperChip 
-                    mode={'outlined'}
-                    onPress={onPress}
-                    selected={selected}
-                    style={ selected ? styles.selectedChip : styles.unselectedChip}
-                >
-                    <Text style={ selected ? styles.selectedChip : styles.unselectedChip}>
-                        {label}
-                    </Text>
-                </PaperChip>
-   
+            <PaperChip 
+                mode={'outlined'}
+                onPress={onPress}
+                selected={selected}
+                style={ selected ? styles.selectedChip : styles.unselectedChip}
+            >
+                <Text style={ selected ? styles.selectedChip : styles.unselectedChip}>
+                    {money && <Text>$</Text>} 
+                    {label}
+                    {unit && <Text style={styles.unit}>{unit}</Text>}
+                </Text>
+            </PaperChip>
+            {error && <Text style={styles.errorText}>{error}</Text>}
         </View>
     );
 };
