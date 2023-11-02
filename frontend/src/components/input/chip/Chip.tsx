@@ -1,34 +1,33 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, GestureResponderEvent } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import { Chip as PaperChip } from 'react-native-paper';
 
 interface ChipProps {
     label: string;
+    selected: boolean;
+    onPress: () => void;
 }
 
 const Chip: React.FC<ChipProps> = ({
     label,
+    selected,
+    onPress
 }) => {
 
-    const [selected, setSelected] = useState(false);
-    
-    const onPress = () => {
-        setSelected(!selected);
-        console.log(`${label} chip pressed`)
-    };
 
     return (
         <View style={styles.container}>
-            <View style={styles.inputContainer}>
                 <PaperChip 
                     mode={'outlined'}
                     onPress={onPress}
                     selected={selected}
-                    style={{ backgroundColor: selected ? '#6d9ae3' : 'transparent' }}
+                    style={ selected ? styles.selectedChip : styles.unselectedChip}
                 >
-                    {label}
+                    <Text style={ selected ? styles.selectedChip : styles.unselectedChip}>
+                        {label}
+                    </Text>
                 </PaperChip>
-            </View>
+   
         </View>
     );
 };
@@ -36,6 +35,14 @@ const Chip: React.FC<ChipProps> = ({
 const styles = StyleSheet.create({
     container: {
         marginBottom: 0,
+    },
+    selectedChip: {
+        color: "#1E2430",
+        backgroundColor: "white",
+    },
+    unselectedChip: {
+        color: "white",
+        backgroundColor: "transparent",
     },
     title: {
         fontSize: 15,

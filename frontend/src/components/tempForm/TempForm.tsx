@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import TextInput from "../input/text/TextInput";
@@ -36,9 +36,10 @@ const TempForm: React.FC<TempFormProps> = () => {
             // ZipCode: "",
             // HousingType: "",
             // Beds: "",
-            // Ba ths: "",
+            // Baths: "",
             // Rent: "",
             // Features: "",
+            selectedChips: [],
         },
         validationSchema,
         onSubmit: (values: any) => {
@@ -46,15 +47,36 @@ const TempForm: React.FC<TempFormProps> = () => {
         },
     });
 
+    const handleChipToggle = (label: string) => {
+        formik.setFieldValue(
+          'selectedChips',
+          formik.values.selectedChips.includes(label)
+            ? formik.values.selectedChips.filter((chip: string) => chip !== label)
+            : [...formik.values.selectedChips, label]
+        );
+    };
+
+    useEffect(() => {
+        console.log('Form values:', formik.values);
+    }, [formik.values]);
+
+    const chipsData = [
+        { label: 'Chip 1' },
+        { label: 'Chip 2' },
+        { label: 'Chip 3' },
+        { label: 'Chip 4' },
+    ];
 
     return (
         <>
-            <Chip
-                label={"test1"}
-            ></Chip>
-            <Chip
-                label={"test3"}
-            ></Chip>
+            {chipsData.map((chip) => (
+                <Chip
+                    key={chip.label}
+                    label={chip.label}
+                    selected={formik.values.selectedChips.includes(chip.label)}
+                    onPress={() => handleChipToggle(chip.label)}
+                />
+            ))} 
             <TextInput
                 title="Address Line 1"
                 required
@@ -228,7 +250,7 @@ const TempForm: React.FC<TempFormProps> = () => {
                 hint="Add information about your property here..."
                 error={formik.errors.Featues}
                 touched={formik.touched.Featues}
-                onChangeText={formik.handleChange("Featues")}
+                onChangeText={formik.handleChange("Features")}
             ></TextArea>
             <button type="submit">Submit</button>
         </>
