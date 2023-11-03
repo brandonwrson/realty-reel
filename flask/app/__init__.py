@@ -3,11 +3,11 @@
 import os
 
 from flask import Flask
-from flask_restx import Api
+from flask_restx import Api, Namespace
 
-from app.namespaces import *
+import app.namespaces as namespaces
 
-import app.endpoints.auth as auth
+from app.endpoints import auth, upload
 
 import app.db as db
 import app.clean as clean
@@ -19,6 +19,7 @@ def create_app(test_config=None):
         SECRET_KEY='dev',
         PROPAGATE_EXCEPTIONS=True,
         SQLALCHEMY_DATABASE_URI="sqlite:///instance/realtyreel.db",
+        UPLOAD_FOLDER="instance/files/uploads",
     )
     
     api = Api(app, version='1.0', title='RealtyReel API',
@@ -33,7 +34,10 @@ def create_app(test_config=None):
     db.init_app(app)
     clean.init_app(app)
 
-    api.add_namespace(auth_ns)
+    for ns in vars(namespaces).values():
+        if isinstance(ns, Namespace):
+            api.add_namespace(ns)
+    
     app.before_request(auth.load_logged_in_user)
     
     # a simple page that says hello
