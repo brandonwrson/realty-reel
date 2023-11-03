@@ -30,10 +30,19 @@ const Select: React.FC<SelectProps> = ({
     return (
         <View style={styles.container}>
             <Text style={styles.title}>
-                {title} {required && <Text style={styles.required}>*</Text>}
+                {title}{" "}
+                {required && (
+                    <Text
+                        style={[
+                            styles.required,
+                            error && touched ? styles.errorAsterisk : null,
+                        ]}
+                    >
+                        *
+                    </Text>
+                )}
             </Text>
             <View style={styles.inputContainer}>
-                {money && <Text>$</Text>}
                 <Picker
                     style={[
                         styles.input,
@@ -51,7 +60,6 @@ const Select: React.FC<SelectProps> = ({
                         />
                     ))}
                 </Picker>
-                {unit && <Text style={styles.unit}>{unit}</Text>}
             </View>
             {error && touched && <Text style={styles.errorText}>{error}</Text>}
         </View>
@@ -60,14 +68,16 @@ const Select: React.FC<SelectProps> = ({
 
 const styles = StyleSheet.create({
     container: {
-        marginBottom: 0,
+        flexGrow: 1,
+        width: "100%",
     },
     title: {
         color: "#FFF",
         fontFamily: "Inter",
         fontSize: 15,
-        fontStyle: "normal",
         fontWeight: "600",
+        marginLeft: 10,
+        marginBottom: 5,
     },
     required: {
         color: "#006EB8",
@@ -79,6 +89,7 @@ const styles = StyleSheet.create({
     inputContainer: {
         flexDirection: "row",
         borderRadius: 10,
+        paddingRight: 10,
         backgroundColor: "rgba(0, 0, 0, 0.40)",
         boxShadow: "0px 0px 20px 0px rgba(0, 0, 0, 0.07) inset",
     },
@@ -89,18 +100,20 @@ const styles = StyleSheet.create({
         backgroundColor: "rgba(0, 0, 0, 0)",
         border: "none",
         color: "#FFF",
+        outlineStyle: "none",
+        outlineWidth: 0,
     },
     inputError: {
         borderColor: "red",
     },
-    unit: {
-        fontSize: 16,
-        paddingRight: 8,
+    errorAsterisk: {
+        color: "#F00",
     },
     errorText: {
         color: "red",
-        marginTop: 4,
+        marginTop: 2,
         fontSize: 12,
+        marginHorizontal: 10,
     },
 });
 
