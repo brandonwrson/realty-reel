@@ -28,6 +28,7 @@ class DetectVideoLabelsResource(Resource):
         bucket_name = "rekognition-test2"
         video_file_name = "shorthousevideotest.mp4"        
         response = rekognition_client.start_label_detection(
+            Features=["GENERAL_LABELS"],
             Video={
                 'S3Object': {
                     'Bucket': bucket_name,
@@ -43,7 +44,9 @@ class GetVideoLabelsResource(Resource):
     def get(self, job_id):
         rekognition_client = get_rekognition_client()
         response = rekognition_client.get_label_detection(
-            JobId=job_id
+            JobId=job_id,
+            AggregateBy="SEGMENTS",
+            SortBy="TIMESTAMP",
         )
         if response['JobStatus'] == 'SUCCEEDED':
             return {'Labels': response['Labels']}
