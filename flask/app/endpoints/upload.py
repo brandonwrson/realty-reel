@@ -37,11 +37,70 @@ class Upload(Resource):
         if not allowed_file(file.filename):
             return '{"message" : "Error file type not allowed!"}', 400
         
-        local_path = os.path.join(current_app.config['UPLOAD_FOLDER'], secure_filename(file.filename))
+        local_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], str(user.user_id))
+        if not os.path.exists(local_dir):
+            os.makedirs(local_dir)
+        
+        local_path = os.path.join(local_dir, secure_filename(file.filename))
+        i = 0
+        while os.path.exists(local_path):
+            i += 1
+            filename, ext = os.path.splitext(file.filename)
+            local_path = os.path.join(local_dir, secure_filename(f"{filename}_{i}{ext}"))
+        
         file.save(local_path)
 
-        upload = Raw(user=g.user, filepath=local_path, size=os.path.getsize(local_path))
-        db_session.add(upload)
-        db_session.commit()        
+        try:
+            upload = Raw(user=g.user, filepath=local_path, size=os.path.getsize(local_path))
+            db_session.add(upload)
+            db_session.commit()
+        except Exception as e:
+            os.remove(local_path)
+            return '{"message" : "Error saving file!", "error" : "'+str(e)+'" }', 500
         
-        return '{"message" : "File uploaded successfully!"}', 200
+        resp = make_response()
+        resp.headers['Content-Type'] = 'application/json'
+        resp.data = str(upload)
+        resp.status_code = 200
+        return resp
+    
+@upload_ns.route('/getId/<int:upload_id>')
+class GetRaw(Resource):
+    
+    def get(self, upload_id):
+        user = g.user
+        if user is None:
+            return '{"message" : "Error user not logged in!"}', 401
+        
+        upload = Raw.query.filter_by(raw_id=upload_id).first()
+        if upload is None:
+            return '{"message" : "Error upload not found!"}', 404
+        
+        if upload.user != user:
+            return '{"message" : "Error upload not owned by user!"}', 401
+        
+        resp = make_response()
+        resp.headers['Content-Type'] = 'application/json'
+        resp.data = str(upload)
+        resp.status_code = 200
+        return resp
+    
+@upload_ns.route('/getUser')
+class GetRaw(Resource):
+    
+    def get(self):
+        user = g.user
+        if user is None:
+            return '{"message" : "Error user not logged in!"}', 401
+        
+        user_id = user.user_id
+        uploads = Raw.query.filter_by(user_id=user_id).all()
+        
+        if len(uploads) > 0 and uploads[0].user != g.user:
+            return '{"message" : "Error upload not owned by user!"}', 401
+        
+        resp = make_response()
+        resp.headers['Content-Type'] = 'application/json'
+        resp.data = str(uploads)
+        resp.status_code = 200
+        return resp
