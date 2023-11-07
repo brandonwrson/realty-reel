@@ -154,3 +154,26 @@ class ProjGetter(Resource):
                                 'rent' : project.rent,
                                 'desc' : project.desc}, 200)
         
+@proj_ns.route('/delete')
+@proj_ns.doc(params={'id' : 'Project ID'})
+class ProjDelete(Resource):
+    def delete(self):
+        #TODO eventually do some kind of authentication here to ensure ownership of project
+        id = request.args.get('id') 
+
+        userId = session.get('user_id')
+            #TODO eventually do some kind of authentication here
+        if userId is None:
+            userId = 999
+            return {'message' : 'Not Authorized!'}, 401
+
+        project = Project.query.filter_by(id=id).first()
+        if (project is None):
+            return {'message' : f'Project {id} not found!'}, 404
+        elif(project.user != userId):
+            return {'message' : 'Not authorized!'}, 401
+        else:
+            db_session.delete(project)
+            db_session.commit()
+            return {'message' : 'Success!'}, 200
+        
