@@ -8,7 +8,6 @@ from app.namespaces import *
 import app.endpoints.auth as auth
 import app.db as db
 import app.clean as clean
-from app.config.swagger import swagger_config, swagger_template
 
 
 
