@@ -1,3 +1,4 @@
+import json
 from sqlalchemy import Column, Integer, String, ForeignKey, Float
 from app.db import Base
 
@@ -48,9 +49,9 @@ class Project(Base):
         self.desc = desc
 
     def __repr__(self):
-        return {'id' : self.id, 'user' : self.user, 'address1' : self.address1, 'address2' : self.address2, 'city' : self.city,
+        return json.dumps({'id' : self.id, 'user' : self.user, 'address1' : self.address1, 'address2' : self.address2, 'city' : self.city,
                  'state' : self.state, 'zip' : self.zip, 'country' : self.country, 'housetype' : self.housetype, 'numbeds' : self.numbeds,
-                   'numbath' : self.numbath, 'sqrfoot' : self.sqrfoot, 'rent' : self.rent, 'desc' : self.desc}
+                   'numbath' : self.numbath, 'sqrfoot' : self.sqrfoot, 'rent' : self.rent, 'desc' : self.desc})
 
 
 
