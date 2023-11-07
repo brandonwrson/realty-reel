@@ -6,6 +6,7 @@ from flask_restx import Api
 from app.namespaces import *
 
 import app.endpoints.auth as auth
+import app.endpoints.projects as projects
 import app.db as db
 import app.clean as clean
 

@@ -36,6 +36,7 @@ class ProjCreate(Resource):
         parser.add_argument('sqrfoot', type=int, help='Square Footage', location='form')
         parser.add_argument('rent', type=int, help='Rent', location='form')
         parser.add_argument('desc', type=str, help='Description', location='form')
+        #TODO find a way to mock form data for testing/swagger purposes
         args = parser.parse_args()
         addr1 = args['address1']
         addr2 = args['address2']
