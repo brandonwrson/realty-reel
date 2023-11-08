@@ -1,6 +1,13 @@
 import boto3
 from flask import current_app
 import os
+from flask import Flask
+from dotenv import load_dotenv
+
+# Assuming your main.py and .env are in the same directory
+basedir = os.path.abspath(os.path.dirname(__file__))
+load_dotenv(os.path.join(basedir, '.env'))
+
 def get_rekognition_client():
     if 'REKOGNITION_CLIENT' not in current_app.extensions:
         current_app.extensions['REKOGNITION_CLIENT'] = boto3.client(

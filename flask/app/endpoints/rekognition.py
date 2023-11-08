@@ -24,13 +24,6 @@ class VideoUploadResource(Resource):
             filename = secure_filename(file.filename)
             video_path = os.path.join("/mnt/c/Users/Brandon/Downloads/", filename)
             file.save(video_path)
-
-            # Upload the file to S3
-            s3_client = boto3.client('s3')
-            try:
-                response = s3_client.upload_file(video_path, 'rekognition-test2', filename)
-            except NoCredentialsError:
-                return {'message': 'Credentials not available'}, 403
             
             rekognition_client = get_rekognition_client()
             rekognition_response = rekognition_client.start_label_detection(
@@ -56,6 +49,7 @@ class GetVideoLabelsResource(Resource):
             SortBy="TIMESTAMP",
         )
         if response['JobStatus'] == 'SUCCEEDED':
+            
             return {'Labels': response['Labels']}
         else:
             return {'JobStatus': response['JobStatus']}, 202
