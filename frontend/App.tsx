@@ -7,7 +7,7 @@ export default function App() {
     return (
         <View style={styles.container}>
             <TagSelection></TagSelection>
-            <TempForm></TempForm>
+            {/* <TempForm></TempForm> */}
         </View>
     );
 }

@@ -33,12 +33,12 @@ const Chip: React.FC<ChipProps> = ({
                 style={[styles.chip, selected ? styles.selectedChip : styles.unselectedChip]}
             >
                 <Text style={ selected ? styles.selectedChip : styles.unselectedChip}>
-                    {money && <Text>$</Text>} 
+                    {money ? <Text>$</Text> : null} 
                     {label}
-                    {unit && <Text style={styles.unit}>{unit}</Text>}
+                    {unit ? <Text style={styles.unit}>{unit}</Text> : null}
                 </Text>
             </PaperChip>
-            {error && <Text style={styles.errorText}>{error}</Text>}
+            {error ? <Text style={styles.errorText}>{error}</Text> : null}
         </View>
     );
 };

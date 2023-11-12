@@ -74,11 +74,11 @@ const TagSelection: React.FC<TagSelectionProps> = () => {
                     <Text style={styles.rowText}> 
                         {formik.values.selectedTags.length} / 3 Selected 
                     </Text>
-                    {formik.errors.selectedTags && formik.touched.selectedTags && 
+                    {formik.errors.selectedTags && formik.touched.selectedTags ? (
                         <Text style={{color:"red"}}>
                             {formik.errors.selectedTags as string}
                         </Text>
-                    }
+                    ) : null}
                     <View>
                         <button type="submit">Submit</button>   
                     </View> 
@@ -95,11 +95,11 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         flexWrap: "wrap",
         gap: 10,
+        marginBottom: 10,
     },
     rowText: {
-        marginTop: 10, 
-        marginRight: 10, 
-        color: "white" 
+        color: "white",
+        marginRight: 10
     }
 
     
