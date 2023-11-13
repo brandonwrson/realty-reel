@@ -53,6 +53,8 @@ Open the output link in your browser to see the app, the default is [`http://loc
     * Running on http://127.0.0.1:5000
     Press CTRL+C to quit
 
+To view the Swagger UI [`http://localhost:5000/swagger-ui`](http://localhost:5000/swagger-ui):
+
 ## Debug mode
 
 To run the backend in debug mode, use the `--debug` flag:

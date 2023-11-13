@@ -30,11 +30,11 @@ class Login(Resource):
         
         if error is None and user is not None:
             session.clear()
-            session['user_id'] = user.id
+            session['user_id'] = user.user_id
             return make_response({'message' : 'Success!', 
                             'name' : user.name,
                             'email' : user.email,
-                            'id' : user.id})
+                            'id' : user.user_id})
             
         return '{"message" : "Error creating/finding user!"}', 500
         
@@ -44,7 +44,7 @@ def load_logged_in_user():
     if user_id is None:
         g.user = None
     else:
-        g.user = User.query.filter_by(id=user_id).first()
+        g.user = User.query.filter_by(user_id=user_id).first()
         
 @auth_ns.route('/logout')
 class Logout(Resource):
