@@ -40,6 +40,20 @@ Create/reset the database with the following command:
 
     flask init-db
 
+## Setup aws config
+
+Create the aws config file with the following:
+
+    mkdir ~/.aws
+    nano ~/.aws/credentials
+
+And write to the file:
+                                              
+    [default]
+    region=us-west-2
+    aws_access_key_id = <key-id>
+    aws_secret_access_key = <secret-key>
+
 ## Run the server
 
 Run the backend on `localhost` with the following command:

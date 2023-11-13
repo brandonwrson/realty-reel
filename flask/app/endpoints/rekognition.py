@@ -1,4 +1,4 @@
-from flask_restx import Namespace, Resource
+from flask_restx import Namespace, Resource, reqparse
 from app.controllers.rekognition_controller import get_rekognition_client
 from flask import request, current_app
 from werkzeug.utils import secure_filename
@@ -13,31 +13,18 @@ rekognition_ns = Namespace('rekognition', description='AWS Rekognition operation
 @rekognition_ns.route('/upload-video', methods=['POST'])
 class VideoUploadResource(Resource):
     def post(self):
-        if 'file' not in request.files:
-            return {'message': 'No file part'}, 400
-        file = request.files['file']
         
-        if file.filename == '':
-            return {'message': 'No selected file'}, 400
-        
-        if file:
-            filename = secure_filename(file.filename)
-            video_path = os.path.join("/mnt/c/Users/Brandon/Downloads/", filename)
-            file.save(video_path)
-            
-            rekognition_client = get_rekognition_client()
-            rekognition_response = rekognition_client.start_label_detection(
-                Video={
-                    'S3Object': {
-                        'Bucket': 'rekognition-test2',
-                        'Name': filename
-                    }
+        rekognition_client = get_rekognition_client()
+        rekognition_response = rekognition_client.start_label_detection(
+            Video={
+                'S3Object': {
+                    'Bucket': 'rekognition-test2',
+                    'Name': 'testhousetour2.mp4'
                 }
-            )
-            job_id = rekognition_response['JobId']
-            return {'JobId': job_id}, 202
-
-        return {'message': 'Something went wrong'}, 500
+            }
+        )
+        job_id = rekognition_response['JobId']
+        return {'JobId': job_id}, 202
 
 @rekognition_ns.route('/get-video-labels/<job_id>')
 class GetVideoLabelsResource(Resource):
