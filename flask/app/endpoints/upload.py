@@ -1,0 +1,106 @@
+import os
+
+from flask_restx import Resource, reqparse
+from flask import (
+    g, session, make_response, current_app
+)
+from werkzeug.datastructures import FileStorage
+from werkzeug.utils import secure_filename
+
+from app.namespaces import upload_ns
+from app.db import db_session
+from app.models import Raw
+from app.helpers.extensions import VIDEO_EXT, IMAGE_EXT, GIF_EXT
+
+ALLOWED_EXT = set(VIDEO_EXT + IMAGE_EXT + GIF_EXT)
+
+def allowed_file(filename):
+    return '.' in filename and filename.split('.')[-1].lower() in ALLOWED_EXT
+
+file_upload = upload_ns.parser()
+file_upload.add_argument('file', type=FileStorage, location='files', required=True, help='File to be uploaded')
+
+@upload_ns.route('/upload')
+class Upload(Resource):
+    
+    @upload_ns.expect(file_upload)
+    def put(self):
+        args = file_upload.parse_args()
+        file = args['file']
+        if file.filename == '':
+            return '{"message" : "Error empty filename!"}', 400
+        
+        user = g.user
+        if user is None:
+            return '{"message" : "Error user not logged in!"}', 401
+        
+        if not allowed_file(file.filename):
+            return '{"message" : "Error file type not allowed!"}', 400
+        
+        local_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], str(user.user_id))
+        if not os.path.exists(local_dir):
+            os.makedirs(local_dir)
+        
+        local_path = os.path.join(local_dir, secure_filename(file.filename))
+        i = 0
+        while os.path.exists(local_path):
+            i += 1
+            filename, ext = os.path.splitext(file.filename)
+            local_path = os.path.join(local_dir, secure_filename(f"{filename}_{i}{ext}"))
+        
+        file.save(local_path)
+
+        try:
+            upload = Raw(user=g.user, filepath=local_path, size=os.path.getsize(local_path))
+            db_session.add(upload)
+            db_session.commit()
+        except Exception as e:
+            os.remove(local_path)
+            return '{"message" : "Error saving file!", "error" : "'+str(e)+'" }', 500
+        
+        resp = make_response()
+        resp.headers['Content-Type'] = 'application/json'
+        resp.data = str(upload)
+        resp.status_code = 200
+        return resp
+    
+@upload_ns.route('/getId/<int:upload_id>')
+class GetRaw(Resource):
+    
+    def get(self, upload_id):
+        user = g.user
+        if user is None:
+            return '{"message" : "Error user not logged in!"}', 401
+        
+        upload = Raw.query.filter_by(raw_id=upload_id).first()
+        if upload is None:
+            return '{"message" : "Error upload not found!"}', 404
+        
+        if upload.user != user:
+            return '{"message" : "Error upload not owned by user!"}', 401
+        
+        resp = make_response()
+        resp.headers['Content-Type'] = 'application/json'
+        resp.data = str(upload)
+        resp.status_code = 200
+        return resp
+    
+@upload_ns.route('/getUser')
+class GetRaw(Resource):
+    
+    def get(self):
+        user = g.user
+        if user is None:
+            return '{"message" : "Error user not logged in!"}', 401
+        
+        user_id = user.user_id
+        uploads = Raw.query.filter_by(user_id=user_id).all()
+        
+        if len(uploads) > 0 and uploads[0].user != g.user:
+            return '{"message" : "Error upload not owned by user!"}', 401
+        
+        resp = make_response()
+        resp.headers['Content-Type'] = 'application/json'
+        resp.data = str(uploads)
+        resp.status_code = 200
+        return resp
