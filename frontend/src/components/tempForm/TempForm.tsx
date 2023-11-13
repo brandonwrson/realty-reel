@@ -61,8 +61,6 @@ const TempForm: React.FC<TempFormProps> = () => {
 
     return (
         <>
-            {/* <Chip label={"test1"}></Chip>
-            <Chip label={"test3"}></Chip> */}
             <form onSubmit={formik.handleSubmit} style={styles.form}>
                 <View style={styles.container}>
                     <TextInput

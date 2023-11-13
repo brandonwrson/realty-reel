@@ -29,15 +29,16 @@ const Chip: React.FC<ChipProps> = ({
                 mode={'outlined'}
                 onPress={onPress}
                 selected={selected}
-                style={ selected ? styles.selectedChip : styles.unselectedChip}
+                showSelectedCheck={false}
+                style={[styles.chip, selected ? styles.selectedChip : styles.unselectedChip]}
             >
                 <Text style={ selected ? styles.selectedChip : styles.unselectedChip}>
-                    {money && <Text>$</Text>} 
+                    {money ? <Text>$</Text> : null} 
                     {label}
-                    {unit && <Text style={styles.unit}>{unit}</Text>}
+                    {unit ? <Text style={styles.unit}>{unit}</Text> : null}
                 </Text>
             </PaperChip>
-            {error && <Text style={styles.errorText}>{error}</Text>}
+            {error ? <Text style={styles.errorText}>{error}</Text> : null}
         </View>
     );
 };
@@ -45,10 +46,15 @@ const Chip: React.FC<ChipProps> = ({
 const styles = StyleSheet.create({
     container: {
         marginBottom: 0,
+        marginHorizontal: 2,
+    },
+    chip: {
+        borderRadius: 100,
     },
     selectedChip: {
         color: "#1E2430",
         backgroundColor: "white",
+        textShadow: "1px 0px 0px",
     },
     unselectedChip: {
         color: "white",
