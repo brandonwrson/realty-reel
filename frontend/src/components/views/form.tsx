@@ -5,7 +5,6 @@ import * as Yup from "yup";
 import TextInput from "../input/text/TextInput";
 import TextArea from "../input/textarea/TextArea";
 import Select from "../input/select/Select";
-import Chip from "../input/chip/Chip";
 
 interface FormProps {
     // Add any props for Form here if needed
@@ -61,8 +60,6 @@ const Form: React.FC<FormProps> = () => {
 
     return (
         <>
-            {/* <Chip label={"test1"}></Chip>
-            <Chip label={"test3"}></Chip> */}
             <form onSubmit={formik.handleSubmit} style={styles.form}>
                 <View style={styles.container}>
                     <TextInput
