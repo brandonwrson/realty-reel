@@ -55,8 +55,6 @@ const styles = StyleSheet.create({
         color: "#1E2430",
         backgroundColor: "white",
         textShadow: "1px 0px 0px",
-        // fontWeight: 'bold',
-        // letterSpacing: -0.5,
     },
     unselectedChip: {
         color: "white",
