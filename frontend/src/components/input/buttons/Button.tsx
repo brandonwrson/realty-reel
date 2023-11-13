@@ -1,12 +1,13 @@
 import React from "react";
 import { View, TouchableOpacity, Text, StyleSheet, Dimensions} from "react-native";
+import Icon from 'react-native-vector-icons/FontAwesome'; 
 
 const windowWidth = Dimensions.get('window').width;
 
 interface ButtonProps {
     label: string;
     size?: string;
-    icon?: React.ReactNode;
+    iconName?: string;
     enabled?: boolean;
     error?: any;
     onPress: () => void;
@@ -15,15 +16,15 @@ interface ButtonProps {
 const Button: React.FC<ButtonProps> = ({
     label,
     size,
-    icon,
+    iconName,
     enabled,
     error,
     onPress
 }) => {
     return (
         <View style={styles.container}>
-            <TouchableOpacity onPress={onPress} style={[styles.buttonContainer, enabled ? styles.enabledButton : styles.disabledButton,  size === "small" ? styles.smallButton : styles.bigButton]}>
-                {icon && <View style={styles.iconContainer}>{icon}</View>}
+            <TouchableOpacity onPress={enabled ? onPress : () => {}} style={[styles.buttonContainer, enabled ? styles.enabledButton : styles.disabledButton,  size === "big" ? styles.bigButton : styles.smallButton]}>
+                {iconName && <Icon name={iconName} style={styles.icon}></Icon>}
                 <Text style={styles.buttonLabel}>{label}</Text>
             </TouchableOpacity>
             {error && <Text style={styles.errorText}>{error}</Text>}
@@ -59,14 +60,17 @@ const styles = StyleSheet.create({
        borderRadius: 10,
        alignContent: "center",
        justifyContent: "center",
+       flexDirection: "row"
     },
-    iconContainer: {
-
+    icon: {
+        color: "white",
+        alignSelf: "center",
+        marginRight: 10,
     },
     buttonLabel: {
         color: "white",
         fontWeight: "700",
-        alignSelf: "center"
+        alignSelf: "center",
     }
 });
 
