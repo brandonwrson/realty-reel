@@ -50,8 +50,8 @@ class Raw(Base):
  
 class Project(Base):
     __tablename__ = 'projects'
-    id = Column(Integer, primary_key = True)
-    user = Column(Integer, ForeignKey('users.id'))
+    proj_id = Column(Integer, primary_key = True)
+    user = Column(Integer, ForeignKey('users.user_id'))
     address1 = Column(String(46))
     address2 = Column(String(46))
     city = Column(String(50))
@@ -82,6 +82,6 @@ class Project(Base):
         self.desc = desc
 
     def __repr__(self):
-        return json.dumps({'id' : self.id, 'user' : self.user, 'address1' : self.address1, 'address2' : self.address2, 'city' : self.city,
+        return json.dumps({'id' : self.proj_id, 'user' : self.user, 'address1' : self.address1, 'address2' : self.address2, 'city' : self.city,
                  'state' : self.state, 'zip' : self.zip, 'country' : self.country, 'housetype' : self.housetype, 'numbeds' : self.numbeds,
                    'numbath' : self.numbath, 'sqrfoot' : self.sqrfoot, 'rent' : self.rent, 'desc' : self.desc})

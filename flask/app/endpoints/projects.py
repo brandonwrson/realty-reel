@@ -56,11 +56,11 @@ class ProjCreate(Resource):
         db_session.commit()
         if error is None and project is not None:
             return make_response({'message' : 'Success!', 
-                            'id' : project.id}, 201)
+                            'proj_id' : project.proj_id}, 201)
         return '{"message" : "Error creating project!"}', 500
 
 @proj_ns.route('/update', methods=['PUT'])
-@proj_ns.doc(params={'id' : 'Project ID', 'address1' : 'Address Line 1', 'address2' : 'Address Line 2', 'city' : 'City', 'state' : 'State', 'zip' : 'Zip Code',
+@proj_ns.doc(params={'proj_id' : 'Project ID', 'address1' : 'Address Line 1', 'address2' : 'Address Line 2', 'city' : 'City', 'state' : 'State', 'zip' : 'Zip Code',
                       'country' : 'Country', 'housetype' : 'House Type', 'numbeds' : 'Number of beds','numbath' : 'Number of baths',
                         'sqrfoot' : 'Square Footage', 'rent' : 'Rent', 'desc' : 'Description'})
 class ProjUpdate(Resource):
@@ -71,7 +71,7 @@ class ProjUpdate(Resource):
             userId = 999
             return {'message' : 'Not Authorized!'}, 401
         parser = reqparse.RequestParser()
-        parser.add_argument('id', type=int, help='Project ID', location='args', required=True)
+        parser.add_argument('proj_id', type=int, help='Project ID', location='args', required=True)
         parser.add_argument('address1', type=str, help='Address Line 1', location='form')
         parser.add_argument('address2', type=str, help='Address Line 2', location='form')
         parser.add_argument('city', type=str, help= 'City', location='form')
@@ -85,7 +85,7 @@ class ProjUpdate(Resource):
         parser.add_argument('rent', type=int, help='Rent', location='form')
         parser.add_argument('desc', type=str, help='Description', location='form')
         args = parser.parse_args()
-        id = args['id']
+        proj_id = args['proj_id']
         addr1 = args['address1']
         addr2 = args['address2']
         city = args['city']
@@ -99,7 +99,7 @@ class ProjUpdate(Resource):
         rent = args['rent']
         desc = args['desc']
         error = None
-        project = Project.query.filter_by(id=id).first()
+        project = Project.query.filter_by(proj_id=proj_id).first()
         if (project is None):
             return {'message' : f'Project {id} not found!'}, 404
         elif(project.user != userId):
@@ -119,13 +119,13 @@ class ProjUpdate(Resource):
             project.desc = desc
             db_session.commit()
             return make_response({'message' : 'Success!', 
-                            'id' : project.id}, 201)
+                            'id' : project.proj_id}, 201)
 @proj_ns.route('/get')
-@proj_ns.doc(params={'id' : 'Project ID'})
+@proj_ns.doc(params={'proj_id' : 'Project ID'})
 class ProjGetter(Resource):
     def get(self):
         #TODO eventually do some kind of authentication here to ensure ownership of project
-        id = request.args.get('id') 
+        proj_id = request.args.get('proj_id') 
 
         userId = session.get('user_id')
             #TODO eventually do some kind of authentication here
@@ -133,14 +133,14 @@ class ProjGetter(Resource):
             userId = 999
             return {'message' : 'Not Authorized!'}, 401
 
-        project = Project.query.filter_by(id=id).first()
+        project = Project.query.filter_by(proj_id=proj_id).first()
         if (project is None):
-            return {'message' : f'Project {id} not found!'}, 404
+            return {'message' : f'Project {proj_id} not found!'}, 404
         elif(project.user != userId):
             return {'message' : 'Not authorized!'}, 401
         else:
             return make_response({'message' : 'Success!', 
-                                'id' : project.id,
+                                'proj_id' : project.proj_id,
                                 'address1' : project.address1,
                                 'address2' : project.address2,
                                 'city' : project.city,
@@ -155,11 +155,11 @@ class ProjGetter(Resource):
                                 'desc' : project.desc}, 200)
         
 @proj_ns.route('/delete')
-@proj_ns.doc(params={'id' : 'Project ID'})
+@proj_ns.doc(params={'proj_id' : 'Project ID'})
 class ProjDelete(Resource):
     def delete(self):
         #TODO eventually do some kind of authentication here to ensure ownership of project
-        id = request.args.get('id') 
+        proj_id = request.args.get('proj_id') 
 
         userId = session.get('user_id')
             #TODO eventually do some kind of authentication here
@@ -167,9 +167,9 @@ class ProjDelete(Resource):
             userId = 999
             return {'message' : 'Not Authorized!'}, 401
 
-        project = Project.query.filter_by(id=id).first()
+        project = Project.query.filter_by(proj_id=proj_id).first()
         if (project is None):
-            return {'message' : f'Project {id} not found!'}, 404
+            return {'message' : f'Project {proj_id} not found!'}, 404
         elif(project.user != userId):
             return {'message' : 'Not authorized!'}, 401
         else:
