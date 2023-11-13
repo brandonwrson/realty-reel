@@ -7,11 +7,11 @@ import TextArea from "../input/textarea/TextArea";
 import Select from "../input/select/Select";
 import Chip from "../input/chip/Chip";
 
-interface TempFormProps {
-    // Add any props for TempForm here if needed
+interface FormProps {
+    // Add any props for Form here if needed
 }
 
-const TempForm: React.FC<TempFormProps> = () => {
+const Form: React.FC<FormProps> = () => {
     const validationSchema = Yup.object({
         AddressLn1: Yup.string().required("Address Line 1 is required"),
         AddressLn2: Yup.string(),
@@ -293,4 +293,4 @@ const styles = StyleSheet.create({
     },
 });
 
-export default TempForm;
+export default Form;
