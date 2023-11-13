@@ -5,6 +5,7 @@ import * as Yup from "yup";
 import TextInput from "../input/text/TextInput";
 import TextArea from "../input/textarea/TextArea";
 import Select from "../input/select/Select";
+import Button from "../input/buttons/Button";
 
 interface FormProps {
     // Add any props for Form here if needed
@@ -263,7 +264,12 @@ const Form: React.FC<FormProps> = () => {
                         touched={formik.touched.Features}
                         onChangeText={formik.handleChange("Features")}
                     ></TextArea>
-                    <button type="submit">Submit</button>
+                    <Button
+                        enabled={formik.isValid ? true : false}
+                        iconName="plus"
+                        label="Create New Campaign"
+                        onPress={formik.handleSubmit}
+                    ></Button>
                 </View>
             </form>
         </>
