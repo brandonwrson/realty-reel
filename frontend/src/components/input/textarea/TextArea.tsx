@@ -24,7 +24,17 @@ const TextArea: React.FC<TextAreaProps> = ({
     return (
         <View style={styles.container}>
             <Text style={styles.title}>
-                {title} {required && <Text style={styles.required}>*</Text>}
+                {title}{" "}
+                {required && (
+                    <Text
+                        style={[
+                            styles.required,
+                            error && touched ? styles.errorAsterisk : null,
+                        ]}
+                    >
+                        *
+                    </Text>
+                )}
             </Text>
             <View style={styles.inputContainer}>
                 <RNTextInput
@@ -35,7 +45,7 @@ const TextArea: React.FC<TextAreaProps> = ({
                         error && touched ? styles.inputError : null,
                     ]}
                     placeholder={hint}
-                    placeholderTextColor="white"
+                    placeholderTextColor="#696969"
                     defaultValue={defaultValue}
                     onChangeText={onChangeText}
                 />
@@ -44,11 +54,13 @@ const TextArea: React.FC<TextAreaProps> = ({
                 {error &&
                     touched &&
                     (Array.isArray(error) ? (
-                        <ul>
-                            {error.map((item, index) => (
-                                <li key={index}>{item.toString()}</li>
-                            ))}
-                        </ul>
+                        error.map((item, index) => (
+                            <View key={index} style={styles.errorItemContainer}>
+                                <Text style={styles.errorText}>
+                                    • {item.toString()}
+                                </Text>
+                            </View>
+                        ))
                     ) : (
                         <Text style={styles.errorText}>{error.toString()}</Text>
                     ))}
@@ -59,44 +71,61 @@ const TextArea: React.FC<TextAreaProps> = ({
 
 const styles = StyleSheet.create({
     container: {
-        marginBottom: 0,
+        flexGrow: 1,
+        width: "100%",
     },
     title: {
+        color: "#FFF",
+        fontFamily: "Inter",
         fontSize: 15,
-        marginBottom: 5,
         fontWeight: "600",
-        paddingLeft: 10,
-        paddingRight: 10,
+        marginLeft: 10,
+        marginBottom: 5,
     },
     required: {
         color: "#006EB8",
         fontWeight: "600",
         fontSize: 20,
-        height: 18,
+        position: "relative",
+        top: 5,
     },
     inputContainer: {
         flexDirection: "row",
         borderRadius: 10,
+        paddingHorizontal: 10,
+        gap: 5,
         backgroundColor: "rgba(0, 0, 0, 0.40)",
         boxShadow: "0px 0px 20px 0px rgba(0, 0, 0, 0.07) inset",
     },
     input: {
-        flex: 1,
         fontSize: 15,
-        padding: 10,
-        height: 100,
+        color: "#FFF",
+        paddingVertical: 10,
+        outlineStyle: "none",
+        outlineWidth: 0,
+        flexGrow: 1,
     },
     inputError: {
         borderColor: "red",
     },
     unit: {
-        fontSize: 16,
-        paddingRight: 8,
+        fontSize: 15,
+        paddingRight: 5,
+        color: "#FFF",
+        alignSelf: "center",
     },
     errorText: {
         color: "red",
-        marginTop: 4,
+        marginTop: 2,
         fontSize: 12,
+        marginHorizontal: 10,
+    },
+    errorAsterisk: {
+        color: "#F00",
+    },
+    errorItemContainer: {
+        flexDirection: "row",
+        alignItems: "center",
     },
 });
 

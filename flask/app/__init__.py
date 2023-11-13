@@ -1,16 +1,17 @@
 # The main file for the backend. This file will be run to start the backend server.
 # This file will contain template imports from other modules
 import os
-
 from flask import Flask
 from flask_restx import Api, Namespace
 
 import app.namespaces as namespaces
-
-from app.endpoints import auth, upload
+from app.endpoints import auth, upload, projects
 
 import app.db as db
 import app.clean as clean
+
+
+
 
 def create_app(test_config=None):
     # create and configure the app
@@ -22,6 +23,7 @@ def create_app(test_config=None):
         UPLOAD_FOLDER="instance/files/uploads",
     )
     
+
     api = Api(app, version='1.0', title='RealtyReel API',
         description='The RealtyReel API', doc='/swagger-ui'
     )
@@ -37,7 +39,7 @@ def create_app(test_config=None):
     for ns in vars(namespaces).values():
         if isinstance(ns, Namespace):
             api.add_namespace(ns)
-    
+
     app.before_request(auth.load_logged_in_user)
     
     # a simple page that says hello
