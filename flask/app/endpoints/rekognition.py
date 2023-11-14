@@ -6,9 +6,7 @@ import boto3
 import os
 from botocore.exceptions import NoCredentialsError
 
-
-rekognition_ns = Namespace('rekognition', description='AWS Rekognition operations')
-
+from app.namespaces import rekognition_ns
 
 @rekognition_ns.route('/upload-video', methods=['POST'])
 class VideoUploadResource(Resource):

@@ -4,10 +4,13 @@ import os
 from flask import Flask
 from flask_restx import Api, Namespace
 
-from app.namespaces import *
+import app.namespaces as namespaces
 
 import app.endpoints.auth as auth
-from app.endpoints.rekognition import rekognition_ns
+import app.endpoints.rekognition as rekognition
+import app.endpoints.upload as upload
+import app.endpoints.projects as projects
+
 import app.db as db
 import app.clean as clean
 
@@ -42,7 +45,6 @@ def create_app(test_config=None):
             api.add_namespace(ns)
 
     app.before_request(auth.load_logged_in_user)
-    api.add_namespace(rekognition_ns)
     # a simple page that says hello
     @app.route('/hello')
     def hello():
