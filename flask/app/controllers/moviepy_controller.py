@@ -25,6 +25,8 @@ def parseJSON(data, userTags):
 
 def videoEdit(clips):
 
+    user = g.user
+
     # Input video (hard-coded temp)
     video_title = "testhousetour2.mp4"
     local_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], str(user.user_id),video_title)
@@ -45,6 +47,6 @@ def videoEdit(clips):
 
     # Create final video
     edited_title = "edited_video.mp4"
-    
+
     local_dir = os.path.join(current_app.config['EDITED_FOLDER'], str(user.user_id),edited_title)
     final_clip.write_videofile(local_dir)
