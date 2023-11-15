@@ -4,6 +4,8 @@ from flask import current_app
 import os
 from flask import Flask
 from dotenv import load_dotenv
+from app.controllers.moviepy_controller import parseJSON, videoEdit
+
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 load_dotenv(os.path.join(basedir, '.env'))
@@ -46,6 +48,9 @@ def get_rekognition_labels(job_id):
         if response['JobStatus'] == 'SUCCEEDED':
             # Call another function on success
             # another_function(response['Labels'])
+            clips = parseJSON(response['Labels'], "")
+            videoEdit(clips)
+
             return {'Labels': response['Labels']}
         elif response['JobStatus'] == 'FAILED':
             return {'JobStatus': 'FAILED'}, 500
