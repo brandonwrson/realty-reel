@@ -25,6 +25,7 @@ def create_app(test_config=None):
         PROPAGATE_EXCEPTIONS=True,
         SQLALCHEMY_DATABASE_URI="sqlite:///instance/realtyreel.db",
         UPLOAD_FOLDER="instance/files/uploads",
+        EDITED_FOLDER="instance/files/uploads"
     )
     
 
