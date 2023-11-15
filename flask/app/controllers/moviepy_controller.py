@@ -6,6 +6,10 @@ from flask import Flask
 import json
 from moviepy.editor import *
 
+from flask import (
+    g, session, make_response, current_app, jsonify
+)
+
 def parseJSON(data, userTags):
     
     # Hard-coded placeholder
@@ -23,7 +27,8 @@ def videoEdit(clips):
 
     # Input video (hard-coded temp)
     video_title = "testhousetour2.mp4"
-    video = VideoFileClip("instance/file/upload/" + video_title)
+    local_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], str(user.user_id),video_title)
+    video = VideoFileClip(local_dir)
     
     # If vertical video, ensure it outputs as vertical
     if video.rotation == 90:
@@ -39,4 +44,7 @@ def videoEdit(clips):
     final_clip = concatenate_videoclips(subclips)
 
     # Create final video
-    final_clip.write_videofile("instance/file/edit/edited_video.mp4")
+    edited_title = "edited_video.mp4"
+    
+    local_dir = os.path.join(current_app.config['EDITED_FOLDER'], str(user.user_id),edited_title)
+    final_clip.write_videofile(local_dir)
