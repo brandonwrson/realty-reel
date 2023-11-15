@@ -5,6 +5,7 @@ def getAllConfig(app):
         PROPAGATE_EXCEPTIONS=True,
         SQLALCHEMY_DATABASE_URI="sqlite:///instance/realtyreel.db",
         UPLOAD_FOLDER="instance/files/uploads",
+        EDITED_FOLDER="instance/files/uploads"
     )
 
     app.config['GOOGLE_CLIENT_ID'] = environ.get('GOOGLE_CLIENT_ID')
