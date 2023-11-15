@@ -20,6 +20,9 @@ class User(Base):
 
     def __repr__(self):
         return json.dumps({'id' : self.user_id, 'name' : self.name, 'email' : self.email})
+    
+    def json(self):
+        return {'id' : self.user_id, 'name' : self.name, 'email' : self.email}
 
 class Raw(Base):
     __tablename__ = 'uploads'
@@ -61,6 +64,12 @@ class Raw(Base):
 
     def __repr__(self):
         return json.dumps({'raw_id' : self.raw_id, 'filepath' : self.filepath, 'user_id' : self.user_id, 'size' : self.size, 'date_uploaded': self.date_uploaded.isoformat()})
+    
+    def json(self):
+        return {'raw_id' : self.raw_id, 'filepath' : self.filepath, 'user_id' : self.user_id, 'size' : self.size, 'date_uploaded': self.date_uploaded.isoformat()}
+    
+    def jsonWithLabels(self):
+        return {'raw_id' : self.raw_id, 'filepath' : self.filepath, 'user_id' : self.user_id, 'size' : self.size, 'date_uploaded': self.date_uploaded.isoformat(), 'labels': self.labels}
  
 class Project(Base):
     __tablename__ = 'projects'
@@ -99,3 +108,9 @@ class Project(Base):
         return json.dumps({'id' : self.proj_id, 'user' : self.user, 'address1' : self.address1, 'address2' : self.address2, 'city' : self.city,
                  'state' : self.state, 'zip' : self.zip, 'country' : self.country, 'housetype' : self.housetype, 'numbeds' : self.numbeds,
                    'numbath' : self.numbath, 'sqrfoot' : self.sqrfoot, 'rent' : self.rent, 'desc' : self.desc})
+        
+    def json(self):
+        return {'id' : self.proj_id, 'user' : self.user, 'address1' : self.address1, 'address2' : self.address2, 'city' : self.city,
+                 'state' : self.state, 'zip' : self.zip, 'country' : self.country, 'housetype' : self.housetype, 'numbeds' : self.numbeds,
+                   'numbath' : self.numbath, 'sqrfoot' : self.sqrfoot, 'rent' : self.rent, 'desc' : self.desc}
+

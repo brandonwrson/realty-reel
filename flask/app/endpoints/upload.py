@@ -44,17 +44,19 @@ class Upload(Resource):
             os.makedirs(local_dir)
         
         local_path = os.path.join(local_dir, secure_filename(file.filename))
+        new_name = file.filename
         i = 0
         while os.path.exists(local_path):
             i += 1
             filename, ext = os.path.splitext(file.filename)
-            local_path = os.path.join(local_dir, secure_filename(f"{filename}_{i}{ext}"))
+            new_name = secure_filename(f"{filename}_{i}{ext}")
+            local_path = os.path.join(local_dir, new_name)
         
         file.save(local_path)
 
         try: 
             s3_bucket_name = 'rekognition-test2'
-            s3_filename = upload_to_s3(local_path, file.filename, s3_bucket_name)
+            s3_filename = upload_to_s3(local_path, new_name, s3_bucket_name)
             job_id = trigger_rekognition(s3_bucket_name, s3_filename)
             label_data = get_rekognition_labels(job_id)
             if 'JobStatus' in label_data:
@@ -64,7 +66,7 @@ class Upload(Resource):
             upload.labels = label_data['Labels']
             db_session.add(upload)
             db_session.commit()
-            return upload, 200
+            return upload.jsonWithLabels(), 200
 
         except Exception as e:
             os.remove(local_path)
@@ -91,11 +93,7 @@ class GetRaw(Resource):
         if upload.user != user:
             return '{"message" : "Error upload not owned by user!"}', 401
         
-        resp = make_response()
-        resp.headers['Content-Type'] = 'application/json'
-        resp.data = str(upload)
-        resp.status_code = 200
-        return resp
+        return upload.json(), 200
     
 @upload_ns.route('/getUser')
 class GetRaw(Resource):
@@ -111,8 +109,5 @@ class GetRaw(Resource):
         if len(uploads) > 0 and uploads[0].user != g.user:
             return '{"message" : "Error upload not owned by user!"}', 401
         
-        resp = make_response()
-        resp.headers['Content-Type'] = 'application/json'
-        resp.data = str(uploads)
-        resp.status_code = 200
-        return resp
+        uploads_data = [upload.json() for upload in uploads]
+        return {'uploads': uploads_data}, 200
