@@ -48,7 +48,11 @@ def get_rekognition_labels(job_id):
         if response['JobStatus'] == 'SUCCEEDED':
             # Call another function on success
             # another_function(response['Labels'])
-            clips = parseJSON(response['Labels'], "")
+
+            # Parses JSON; returns list of label, timestamp1, timestamp2
+            clips = parseJSON(response, "")
+
+            # Basic video edit function
             videoEdit(clips)
 
             return {'Labels': response['Labels']}
