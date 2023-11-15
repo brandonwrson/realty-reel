@@ -12,7 +12,7 @@ from app.db import db_session
 from app.models import Raw
 from app.helpers.extensions import VIDEO_EXT, IMAGE_EXT, GIF_EXT
 from app.helpers.aws_helpers import upload_to_s3
-from app.controllers.rekognition_controller import trigger_rekognition
+from app.controllers.rekognition_controller import trigger_rekognition, get_rekognition_labels
 
 ALLOWED_EXT = set(VIDEO_EXT + IMAGE_EXT + GIF_EXT)
 
@@ -52,19 +52,19 @@ class Upload(Resource):
         
         file.save(local_path)
 
-        try:
-            upload = Raw(user=g.user, filepath=local_path, size=os.path.getsize(local_path))
-            db_session.add(upload)
-            db_session.commit()
-        except Exception as e:
-            os.remove(local_path)
-            return '{"message" : "Error saving file!", "error" : "'+str(e)+'" }', 500
-        
-        try:
+        try: 
             s3_bucket_name = 'rekognition-test2'
             s3_filename = upload_to_s3(local_path, file.filename, s3_bucket_name)
             job_id = trigger_rekognition(s3_bucket_name, s3_filename)
-            return job_id
+            label_data = get_rekognition_labels(job_id)
+            if 'JobStatus' in label_data:
+                return label_data, 500
+            
+            upload = Raw(user=g.user, filepath=local_path, size=os.path.getsize(local_path))
+            upload.labels = label_data['Labels']
+            db_session.add(upload)
+            db_session.commit()
+            return upload, 200
 
         except Exception as e:
             os.remove(local_path)

@@ -1,4 +1,5 @@
 import boto3
+import time
 from flask import current_app
 import os
 from flask import Flask
@@ -33,3 +34,19 @@ def trigger_rekognition(bucket_name, s3_filename):
         Video={'S3Object': {'Bucket': bucket_name, 'Name': s3_filename}}
     )
     return rekognition_response['JobId']
+
+def get_rekognition_labels(job_id):
+    rekognition_client = get_rekognition_client()
+    while True:
+        response = rekognition_client.get_label_detection(
+            JobId=job_id,
+            AggregateBy="SEGMENTS",
+            SortBy="TIMESTAMP",
+        )
+        if response['JobStatus'] == 'SUCCEEDED':
+            # Call another function on success
+            # another_function(response['Labels'])
+            return {'Labels': response['Labels']}
+        elif response['JobStatus'] == 'FAILED':
+            return {'JobStatus': 'FAILED'}, 500
+        time.sleep(5)

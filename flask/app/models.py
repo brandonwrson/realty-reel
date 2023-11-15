@@ -1,7 +1,8 @@
 import json
+import zlib
 from datetime import datetime
 
-from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Float
+from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Float, LargeBinary
 from sqlalchemy.orm import relationship
 
 from app.db import Base
@@ -29,6 +30,19 @@ class Raw(Base):
     size = Column(Integer)
     file_type = Column(String(50))
     date_uploaded = Column(DateTime, default=datetime.utcnow)
+    _compressed_labels = Column(LargeBinary)
+    
+    @property
+    def labels(self):
+        if self._compressed_labels:
+            decompressed = zlib.decompress(self._compressed_labels)
+            return json.loads(decompressed)
+        return None
+
+    @labels.setter
+    def labels(self, value):
+        serialized = json.dumps(value)
+        self._compressed_labels = zlib.compress(serialized.encode())
     
     def __init__(self, user=None, filepath=None, size=None):
         self.user = user
