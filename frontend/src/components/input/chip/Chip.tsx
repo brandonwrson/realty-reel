@@ -20,6 +20,7 @@ const Chip: React.FC<ChipProps> = ({ label, selected, onPress }) => {
                 mode={"outlined"}
                 onPress={onPress}
                 selected={selected}
+                showSelectedCheck={false}
                 style={selected ? styles.selectedChip : styles.unselectedChip}
             >
                 <Text
@@ -55,7 +56,7 @@ const styles = StyleSheet.create({
         fontFamily: "Inter",
         fontSize: 12,
         fontStyle: "normal",
-        fontWeight: "400",
+        fontWeight: "600",
         borderColor: "#FFF",
     },
     input: {
