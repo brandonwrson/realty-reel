@@ -2,7 +2,7 @@ import os
 
 from flask_restx import Resource, reqparse
 from flask import (
-    g, session, make_response, current_app
+    g, session, make_response, current_app, jsonify
 )
 from werkzeug.datastructures import FileStorage
 from werkzeug.utils import secure_filename
@@ -11,6 +11,8 @@ from app.namespaces import upload_ns
 from app.db import db_session
 from app.models import Raw
 from app.helpers.extensions import VIDEO_EXT, IMAGE_EXT, GIF_EXT
+from app.helpers.aws_helpers import upload_to_s3
+from app.controllers.rekognition_controller import trigger_rekognition
 
 ALLOWED_EXT = set(VIDEO_EXT + IMAGE_EXT + GIF_EXT)
 
@@ -58,11 +60,21 @@ class Upload(Resource):
             os.remove(local_path)
             return '{"message" : "Error saving file!", "error" : "'+str(e)+'" }', 500
         
-        resp = make_response()
-        resp.headers['Content-Type'] = 'application/json'
-        resp.data = str(upload)
-        resp.status_code = 200
-        return resp
+        try:
+            s3_bucket_name = 'rekognition-test2'
+            s3_filename = upload_to_s3(local_path, file.filename, s3_bucket_name)
+            job_id = trigger_rekognition(s3_bucket_name, s3_filename)
+            return job_id
+
+        except Exception as e:
+            os.remove(local_path)
+            return '{"message" : "Error processing file!", "error" : "'+str(e)+'" }', 500
+        
+        # resp = make_response()
+        # resp.headers['Content-Type'] = 'application/json'
+        # resp.data = str(upload)
+        # resp.status_code = 200
+        # return resp
     
 @upload_ns.route('/getId/<int:upload_id>')
 class GetRaw(Resource):
