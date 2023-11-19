@@ -88,7 +88,7 @@ class Callback(Resource):
         if response.status_code != 200:
             abort(401)
         oauth2_token = response.json().get('access_token')
-        print("Got token: " + oauth2_token, file=sys.stderr)
+
         if not oauth2_token:
             abort(401)
 

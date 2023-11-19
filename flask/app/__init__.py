@@ -61,8 +61,6 @@ def create_app(test_config=None):
     # a simple page that says hello
     @app.route('/hello')
     def hello():
-        print(os.environ.get('GOOGLE_CLIENT_ID'), file=sys.stderr)
-        #print the contents of the oauth2_providers dictionary
-        return format(app.config['OAUTH2_PROVIDERS'].get('google'))
+        return "Hello, World!"
 
     return app
