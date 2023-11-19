@@ -1,54 +1,136 @@
-from flask_restx import Resource, reqparse
+from flask_restx import Resource
+from flask import current_app, redirect, url_for, session, abort, flash
+from flask_login import current_user, login_user, logout_user
+from urllib.parse import urlencode
 from app.namespaces import auth_ns
+import sys
+import secrets
+import requests
 
 from flask import (
-    g, session, make_response
+    g, session, request
 )
 
 from app.db import db_session
 from app.models import User
-    
-@auth_ns.route('/login')
-@auth_ns.doc(params={'name' : 'Username', 'email' : 'User Email'})
-class Login(Resource):
-    
-    def get(self):
-        parser = reqparse.RequestParser()
-        parser.add_argument('name', type=str, help='Username for login')
-        parser.add_argument('email', type=str, help='User email')
-        args = parser.parse_args()
-        name = args['name']
-        email = args['email']
-        
-        error = None
 
-        user = User.query.filter_by(name=name).first()
+#Ouath2 set up based on https://blog.miguelgrinberg.com/post/oauth-authentication-with-flask-in-2023
+@auth_ns.route('/<provider>')
+class Authenticate(Resource):
+    #Wrapper to ensure flaskRestx doesn't cause issues with the authenticate route
+    def get(self, provider):
+        return self.oauth2_authorize(provider)
+    def oauth2_authorize(self, provider):
+
+        if not current_user.is_anonymous:
+            return redirect(url_for('index'))
+
+        provider_data = current_app.config['OAUTH2_PROVIDERS'].get(provider)
+        if provider_data is None:
+            abort(404)
+
+        # generate a random string for the state parameter
+        session['oauth2_state'] = secrets.token_urlsafe(16)
+
+        # create a query string with all the OAuth2 parameters
+        qs = urlencode({
+            'client_id': provider_data['client_id'],
+            'redirect_uri': f"http://localhost:5000/api/auth/callback/{provider}",
+            'response_type': 'code',
+            'scope': ' '.join(provider_data['scopes']),
+            'state': session['oauth2_state'],
+        })
+
+        # redirect the user to the OAuth2 provider authorization URL
+        print(provider_data['authorize_url'] + '?' + qs, file=sys.stderr)
+        return redirect(provider_data['authorize_url'] + '?' + qs)
+
+@auth_ns.route('/callback/<provider>')
+class Callback(Resource):
+    #Wrapper to ensure flaskRestx doesn't cause issues with the callback route
+    def get(self, provider):
+        return self.oauth2_callback(provider)
+    
+    def oauth2_callback(self, provider):
+        if not current_user.is_anonymous:
+            return redirect(url_for('index'))
+
+        provider_data = current_app.config['OAUTH2_PROVIDERS'].get(provider)
+        if provider_data is None:
+            abort(404)
+
+        # if there was an authentication error, flash the error messages and exit
+        if 'error' in request.args:
+            for k, v in request.args.items():
+                if k.startswith('error'):
+                    flash(f'{k}: {v}')
+            return redirect(url_for('index'))
+
+        # make sure that the state parameter matches the one we created in the
+        # authorization request
+        if request.args['state'] != session.get('oauth2_state'):
+            abort(401)
+
+        # make sure that the authorization code is present
+        if 'code' not in request.args:
+            abort(401)
+
+        # exchange the authorization code for an access token
+        response = requests.post(provider_data['token_url'], data={
+            'client_id': provider_data['client_id'],
+            'client_secret': provider_data['client_secret'],
+            'code': request.args['code'],
+            'grant_type': 'authorization_code',
+            'redirect_uri': f"http://localhost:5000/api/auth/callback/{provider}",
+        }, headers={'Accept': 'application/json'})
+        if response.status_code != 200:
+            abort(401)
+        oauth2_token = response.json().get('access_token')
+        print("Got token: " + oauth2_token, file=sys.stderr)
+        if not oauth2_token:
+            abort(401)
+
+        # use the access token to get the user's email address
+        response = requests.get(provider_data['userinfo']['url'], headers={
+            'Authorization': 'Bearer ' + oauth2_token,
+            'Accept': 'application/json',
+        })
+        if response.status_code != 200:
+            abort(401)
+        email = provider_data['userinfo']['email'](response.json())
+
+        # find or create the user in the database
+        user = User.query.filter_by(email=email).first()
         if user is None:
-            user = User(name, email)
+            user = User(email=email, name=email.split('@')[0])
             db_session.add(user)
             db_session.commit()
-        
+        error = None
+
         if error is None and user is not None:
             session.clear()
-            session['user_id'] = user.user_id
-            return make_response({'message' : 'Success!', 
+            session['user_id'] = user.id
+            print({'message' : 'Success!', 
                             'name' : user.name,
                             'email' : user.email,
-                            'id' : user.user_id})
-            
-        return '{"message" : "Error creating/finding user!"}', 500
-        
+                            'id' : user.id}, file=sys.stderr)
+
+        # log the user in
+        login_user(user)
+        return redirect(url_for('index'))
+
 def load_logged_in_user():
     user_id = session.get('user_id')
 
     if user_id is None:
         g.user = None
     else:
-        g.user = User.query.filter_by(user_id=user_id).first()
-        
+        g.user = User.query.filter_by(id=user_id).first()
+    
 @auth_ns.route('/logout')
 class Logout(Resource):
     def get(self):
         session.clear()
+        logout_user()
         return {'message' : 'Logged out'}
 

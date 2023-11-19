@@ -20,6 +20,8 @@ mamba install flask-restx=1.0 -y
 mamba install python-dotenv=1.0 -y
 mamba install sqlalchemy=2.0 -y
 mamba install flask-sqlalchemy=3.0 -y
+mamba install flask-login=0.6 -y
+mamba install requests=2.3 -y
 
 echo "Installing testing packages"
 

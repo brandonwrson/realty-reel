@@ -4,14 +4,14 @@ from datetime import datetime
 
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Float, LargeBinary
 from sqlalchemy.orm import relationship
-
+from flask_login import UserMixin
 from app.db import Base
 from app.helpers.extensions import VIDEO_EXT, IMAGE_EXT, GIF_EXT
 
-class User(Base):
+class User(Base, UserMixin):
     __tablename__ = 'users'
-    user_id = Column(Integer, primary_key=True)
-    name = Column(String(50), unique=True)
+    id = Column(Integer, primary_key=True)
+    name = Column(String(50))
     email = Column(String(120))
 
     def __init__(self, name=None, email=None):
@@ -22,13 +22,13 @@ class User(Base):
         return json.dumps({'id' : self.user_id, 'name' : self.name, 'email' : self.email})
     
     def json(self):
-        return {'id' : self.user_id, 'name' : self.name, 'email' : self.email}
+        return {'id' : self.id, 'name' : self.name, 'email' : self.email}
 
 class Raw(Base):
     __tablename__ = 'uploads'
     raw_id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey('users.id'))
     filepath = Column(String(120), unique=True)
-    user_id = Column(Integer, ForeignKey('users.user_id'))
     user = relationship('User')
     size = Column(Integer)
     file_type = Column(String(50))
@@ -74,7 +74,7 @@ class Raw(Base):
 class Project(Base):
     __tablename__ = 'projects'
     proj_id = Column(Integer, primary_key = True)
-    user = Column(Integer, ForeignKey('users.user_id'))
+    user_id = Column(Integer, ForeignKey('users.id'))
     address1 = Column(String(46))
     address2 = Column(String(46))
     city = Column(String(50))
