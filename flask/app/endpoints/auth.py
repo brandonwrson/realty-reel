@@ -33,6 +33,7 @@ class Authenticate(Resource):
         session['oauth2_state'] = secrets.token_urlsafe(16)
 
         # create a query string with all the OAuth2 parameters
+        #TODO change redirect_uri to be dynamic
         qs = urlencode({
             'client_id': provider_data['client_id'],
             'redirect_uri': f"http://localhost:5000/api/auth/callback/{provider}",
@@ -76,6 +77,7 @@ class Callback(Resource):
             abort(401)
 
         # exchange the authorization code for an access token
+        #TODO change redirect_uri to be dynamic
         response = requests.post(provider_data['token_url'], data={
             'client_id': provider_data['client_id'],
             'client_secret': provider_data['client_secret'],
