@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, Text } from "react-native";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import TextInput from "../input/text/TextInput";
@@ -8,10 +8,10 @@ import Select from "../input/select/Select";
 import Button from "../input/buttons/Button";
 
 interface FormProps {
-    // Add any props for Form here if needed
+    onNextPress: () => void;
 }
 
-const Form: React.FC<FormProps> = () => {
+const Form: React.FC<FormProps> = ({ onNextPress }) => {
     const validationSchema = Yup.object({
         AddressLn1: Yup.string().required("Address Line 1 is required"),
         AddressLn2: Yup.string(),
@@ -62,6 +62,9 @@ const Form: React.FC<FormProps> = () => {
     return (
         <>
             <form onSubmit={formik.handleSubmit} style={styles.form}>
+                <Text style={styles.subheader}>
+                    Tell us Abour Your Property:
+                </Text>
                 <View style={styles.container}>
                     <TextInput
                         title="Address Line 1"
@@ -266,9 +269,9 @@ const Form: React.FC<FormProps> = () => {
                     ></TextArea>
                     <Button
                         enabled={formik.isValid ? true : false}
-                        iconName="plus"
-                        label="Create New Campaign"
-                        onPress={formik.handleSubmit}
+                        size="big"
+                        label="Next (2/3)"
+                        onPress={(formik.handleSubmit, onNextPress)}
                     ></Button>
                 </View>
             </form>
@@ -279,10 +282,19 @@ const Form: React.FC<FormProps> = () => {
 const styles = StyleSheet.create({
     form: {
         width: "90%",
+        marginTop: 20,
+    },
+    subheader: {
+        color: "#FFF",
+        fontFamily: "Inter",
+        fontSize: 20,
+        fontWeight: "700",
+        marginHorizontal: 10,
     },
     container: {
         flexDirection: "column",
         gap: 10,
+        marginTop: 10,
     },
     wrapper: {
         width: "100%",

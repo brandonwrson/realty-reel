@@ -3,12 +3,13 @@ import { StyleSheet, View, Text } from "react-native";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import Chip from "../input/chip/Chip";
+import Button from "../input/buttons/Button";
 
 interface TagSelectionProps {
-    // Add any props for TempForm here if needed
+    onNextPress: () => void;
 }
 
-const TagSelection: React.FC<TagSelectionProps> = () => {
+const TagSelection: React.FC<TagSelectionProps> = ({ onNextPress }) => {
     const validationSchema = Yup.object({
         selectedTags: Yup.array()
             .of(Yup.string())
@@ -58,6 +59,9 @@ const TagSelection: React.FC<TagSelectionProps> = () => {
     return (
         <>
             <form onSubmit={formik.handleSubmit} style={styles.form}>
+                <Text style={styles.subheader}>
+                    What Do You Want Your Video To Highlight?
+                </Text>
                 <View style={styles.container}>
                     {availableTags.map((tag) => (
                         <Chip
@@ -78,8 +82,13 @@ const TagSelection: React.FC<TagSelectionProps> = () => {
                         {formik.errors.selectedTags as string}
                     </Text>
                 ) : null}
-                <View>
-                    <button type="submit">Submit</button>
+                <View style={styles.button}>
+                    <Button
+                        enabled={formik.isValid ? true : false}
+                        label="Next (3/3)"
+                        size="small"
+                        onPress={(formik.handleSubmit, onNextPress)}
+                    ></Button>
                 </View>
             </form>
         </>
@@ -90,15 +99,25 @@ const styles = StyleSheet.create({
     form: {
         width: "90%",
     },
+    subheader: {
+        color: "#FFF",
+        fontFamily: "Inter",
+        fontSize: 20,
+        fontWeight: "700",
+    },
     container: {
         flexDirection: "row",
         flexWrap: "wrap",
         gap: 10,
         marginBottom: 10,
+        marginTop: 20,
     },
     rowText: {
         color: "white",
-        marginRight: 10,
+        marginBottom: 50,
+    },
+    button: {
+        marginTop: 70,
     },
 });
 

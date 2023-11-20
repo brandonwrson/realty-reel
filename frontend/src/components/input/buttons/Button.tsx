@@ -69,6 +69,7 @@ const styles = StyleSheet.create({
     smallButton: {
         width: "fit-content",
         marginHorizontal: "auto",
+        minWidth: 150,
     },
     bigButton: {
         width: "100%",
