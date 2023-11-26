@@ -13,7 +13,7 @@ from flask import (
 def parseJSON(data, userTags):
     
     # Hard-coded placeholder
-    userTags = ["Kitchen", "Shower"]
+    userTags = ["Kitchen", "Bathroom", "Living Room"]
 
     clips = []
     for x in data["Labels"]:
@@ -21,7 +21,67 @@ def parseJSON(data, userTags):
         if ((x["Label"]["Name"] in userTags) and (x["DurationMillis"] > 2000) ):
             clips.append([x["Label"]["Name"],x["StartTimestampMillis"],x["EndTimestampMillis"]])
 
-    return clips    
+    print("--- Initial Timestamps ---")
+    for x in clips:
+        print(x)
+
+    # Handle potential overlaps
+    for x in clips:
+        for y in clips:
+            if x[1] < y[1] and x[2] >= y[2]: # If x completely overlaps y: [x------(y---------)----------]
+                print("Full overlap detected between: ",x,"and",y,"\n")
+                y[0] = "remove" # Mark index for removal
+
+            if x[1] < y[1] and x[2] > y[1] and x[2] < y[2]: # If x partially overlaps y: [x------(y---]----)
+                print("partial overlap detected between: ",x,"and",y,"\n")
+                y[1] = x[2] # Include overlap in x and remove it from y
+
+    # Remove indices marked for removal
+    clips[:] = [x for x in clips if not (x[0] == 'remove')]
+
+    # Calculate desired clip runtime
+    targetRuntime = 30000 
+    clipsRuntime = 0
+    targetClipRuntime = (targetRuntime / len(clips))
+
+    # Get runtime of all clips before trimming
+    for x in clips:
+        length = x[2]-x[1]
+        clipsRuntime += length
+    print("Old clips length:",clipsRuntime)
+
+    # Trims clips > 5s to 5s until target runtime is met
+    for x in clips:
+        if (clipsRuntime > targetRuntime):
+            if (x[2]-x[1] > targetClipRuntime):
+                x[2] = x[2] - (length - targetClipRuntime) / 2
+                x[1] = x[1] + (length - targetClipRuntime) / 2
+                clipsRuntime = clipsRuntime - (length - targetClipRuntime)
+
+    # Get runtime of all clips after trimming (should be < 30000)
+    clipsRuntime = 0
+    for x in clips:
+        length = x[2]-x[1]
+        clipsRuntime += length
+
+    print("New clips length:",clipsRuntime,"\n")
+
+    # Groups elements in order they naturally appear (if first clip is kitchen, put all kitchen first, etc.)
+    new_clips = [] # Temp array
+    alreadyDone = [] # Track if element has already been sorted
+    for x in clips:
+        if x[0] not in alreadyDone:
+            alreadyDone.append(x[0])
+            for y in clips:
+                if x[0] == y[0]:
+                    new_clips.append(y)
+    
+    # Print final clips
+    print("--- Final Timestamps ---")
+    for x in new_clips:
+        print(x)
+
+    return new_clips      
 
 def videoEdit(clips):
 
@@ -44,6 +104,9 @@ def videoEdit(clips):
 
     # Concatenate clips
     final_clip = concatenate_videoclips(subclips)
+
+    # Remove audio
+    final_clip = final_clip.without_audio()
 
     # Create final video
     edited_title = "edited_video.mp4"
