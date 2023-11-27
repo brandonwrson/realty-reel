@@ -26,12 +26,12 @@ def create_app(test_config=None):
     app = Flask(__name__, instance_relative_config=True)
     getAllConfig(app)
 
-    login= LoginManager()
+    login = LoginManager()
     login.init_app(app)
 
     @login.user_loader
     def load_user(id):
-        return User.query.filter_by(id=id).first()
+        return User.query.filter_by(user_id=id).first()
     
     api = Api(app, version='1.0', title='RealtyReel API',
         description='The RealtyReel API', doc='/swagger-ui'

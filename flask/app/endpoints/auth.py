@@ -111,11 +111,11 @@ class Callback(Resource):
 
         if error is None and user is not None:
             session.clear()
-            session['user_id'] = user.id
+            session['user_id'] = user.user_id
             print({'message' : 'Success!', 
                             'name' : user.name,
                             'email' : user.email,
-                            'id' : user.id}, file=sys.stderr)
+                            'user_id' : user.user_id}, file=sys.stderr)
 
         # log the user in
         login_user(user)
@@ -127,7 +127,7 @@ def load_logged_in_user():
     if user_id is None:
         g.user = None
     else:
-        g.user = User.query.filter_by(id=user_id).first()
+        g.user = User.query.filter_by(user_id=user_id).first()
     
 @auth_ns.route('/logout')
 class Logout(Resource):
