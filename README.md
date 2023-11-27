@@ -22,3 +22,10 @@ Go [here](flask) to learn about running the backend locally
 
 ## Frontend ReadMe
 Go [here](frontend) to learn about running the frontend locally
+
+## Configuring Environment Variables
+Copy the sample environment variable file while in the top level directory\
+`cp .env.sample .env` \
+\
+Then copy in the client secret and client id into the .env file instead of the placeholders
+

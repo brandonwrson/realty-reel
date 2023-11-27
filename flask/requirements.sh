@@ -18,12 +18,11 @@ echo "Installing supporting packages"
 
 mamba install flask-restx=1.0 -y
 mamba install python-dotenv=1.0 -y
-mamba install sqlalchemy=2.0 -y
-mamba install flask-sqlalchemy=3.0 -y
+mamba install sqlalchemy=2.0 flask-sqlalchemy=3.0 -y
+mamba install flask-login=0.6 -y
+mamba install requests=2.31 -y
+mamba install boto3=1.26 -y
 
 echo "Installing testing packages"
 
-mamba install pytest=7.4 -y
-mamba install coverage=7.2 -y
-mamba install mutmut=2.4 -y
-mamba install boto3=1.26 -y
+mamba install pytest=7.4 coverage=7.2 mutmut=2.4 -y
