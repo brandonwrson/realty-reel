@@ -9,10 +9,10 @@ from botocore.exceptions import NoCredentialsError
 
 from app.namespaces import rekognition_ns
 
-@rekognition_ns.route('/get-video-labels/<job_id>')
+@rekognition_ns.route('/get-video-labels/<raw_id>')
 class GetVideoLabelsResource(Resource):
-    def get(self, job_id):
-        return get_rekognition_labels(job_id)
+    def get(self, raw_id):
+        return get_rekognition_labels(raw_id)
 
 
 
