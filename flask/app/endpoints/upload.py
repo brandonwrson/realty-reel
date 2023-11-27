@@ -95,7 +95,7 @@ class GetRaw(Resource):
         return upload.json(), 200
     
 @upload_ns.route('/getUser')
-class GetRaw(Resource):
+class GetRawUser(Resource):
     
     def get(self):
         user = g.user
