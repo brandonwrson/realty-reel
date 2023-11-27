@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { Chip as PaperChip } from 'react-native-paper';
+import { Chip as PaperChip } from "react-native-paper";
 
 interface ChipProps {
     label: string;
@@ -13,32 +13,24 @@ interface ChipProps {
     onPress: () => void;
 }
 
-const Chip: React.FC<ChipProps> = ({
-    label,
-    selected,
-    title,
-    required = false,
-    unit,
-    money,
-    error,
-    onPress
-}) => {
+const Chip: React.FC<ChipProps> = ({ label, selected, onPress }) => {
     return (
         <View style={styles.container}>
-            <PaperChip 
-                mode={'outlined'}
+            <PaperChip
+                mode={"outlined"}
                 onPress={onPress}
                 selected={selected}
                 showSelectedCheck={false}
-                style={[styles.chip, selected ? styles.selectedChip : styles.unselectedChip]}
+                style={selected ? styles.selectedChip : styles.unselectedChip}
             >
-                <Text style={ selected ? styles.selectedChip : styles.unselectedChip}>
-                    {money ? <Text>$</Text> : null} 
+                <Text
+                    style={
+                        selected ? styles.selectedChip : styles.unselectedChip
+                    }
+                >
                     {label}
-                    {unit ? <Text style={styles.unit}>{unit}</Text> : null}
                 </Text>
             </PaperChip>
-            {error ? <Text style={styles.errorText}>{error}</Text> : null}
         </View>
     );
 };
@@ -46,38 +38,26 @@ const Chip: React.FC<ChipProps> = ({
 const styles = StyleSheet.create({
     container: {
         marginBottom: 0,
-        marginHorizontal: 2,
-    },
-    chip: {
-        borderRadius: 100,
     },
     selectedChip: {
         color: "#1E2430",
-        backgroundColor: "white",
-        textShadow: "1px 0px 0px",
+        borderRadius: 50,
+        fontFamily: "Inter",
+        fontSize: 12,
+        fontStyle: "normal",
+        fontWeight: "600",
+        backgroundColor: "white !important",
+        borderColor: "white",
     },
     unselectedChip: {
-        color: "white",
         backgroundColor: "transparent",
-    },
-    title: {
-        fontSize: 15,
-        marginBottom: 5,
+        color: "#FFF",
+        borderRadius: 50,
+        fontFamily: "Inter",
+        fontSize: 12,
+        fontStyle: "normal",
         fontWeight: "600",
-        paddingLeft: 10,
-        paddingRight: 10,
-    },
-    required: {
-        color: "#006EB8",
-        fontWeight: "600",
-        fontSize: 20,
-        height: 18,
-    },
-    inputContainer: {
-        flexDirection: "row",
-        borderRadius: 10,
-        backgroundColor: "rgba(0, 0, 0, 0.40)",
-        boxShadow: "0px 0px 20px 0px rgba(0, 0, 0, 0.07) inset",
+        borderColor: "#FFF",
     },
     input: {
         flex: 1,
@@ -85,18 +65,6 @@ const styles = StyleSheet.create({
         padding: 10,
         backgroundColor: "rgba(0, 0, 0, 0)",
         border: "none",
-    },
-    inputError: {
-        borderColor: "red",
-    },
-    unit: {
-        fontSize: 16,
-        paddingRight: 8,
-    },
-    errorText: {
-        color: "red",
-        marginTop: 4,
-        fontSize: 12,
     },
 });
 
