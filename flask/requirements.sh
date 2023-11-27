@@ -29,4 +29,6 @@ echo "Installing testing packages"
 mamba install pytest=7.4 -y
 mamba install coverage=7.2 -y
 mamba install mutmut=2.4 -y
-mamba install boto3=1.26 -y
+
+echo "Installing pip packages"
+pip install Flask-Login==0.6.3
