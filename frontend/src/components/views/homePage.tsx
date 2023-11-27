@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, Image, StyleSheet } from "react-native";
-import Button from "../input/buttons/Button";
+import DashedButton from "../input/buttons/DashedButton";
 interface Project {
     title: string;
     status: string;
@@ -51,10 +51,9 @@ const HomePage = ({
             <Text style={styles.placeholderText}>
                 Your projects will appear here.
             </Text>
-            <Button
+            <DashedButton
                 enabled={true}
                 iconName="plus"
-                size="big"
                 label="Create New Campaign"
                 onPress={onNewCampaignPress}
             />
