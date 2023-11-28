@@ -38,29 +38,16 @@ def trigger_rekognition(bucket_name, s3_filename):
     )
     return rekognition_response['JobId']
 
-def get_rekognition_labels(raw_id):
-    # rekognition_client = get_rekognition_client()
-    # while True:
-    #     response = rekognition_client.get_label_detection(
-    #         JobId=job_id,
-    #         AggregateBy="SEGMENTS",
-    #         SortBy="TIMESTAMP",
-    #     )
-    #     if response['JobStatus'] == 'SUCCEEDED':
-    #         # Call another function on success
-    #         # another_function(response['Labels'])
-
-    #         # Parses JSON; returns list of label, timestamp1, timestamp2
-    #         clips = parseJSON(response, "")
-
-    #         # Basic video edit function
-    #         videoEdit(clips)
-
-    #         return {'Labels': response['Labels']}
-    #     elif response['JobStatus'] == 'FAILED':
-    #         return {'JobStatus': 'FAILED'}, 500
-    #     time.sleep(5)
-    upload = Raw.query.filter_by(raw_id=raw_id).first()
-    clips = parseJSON(upload.labels, "")
-    videoEdit(clips)
-    return {'Labels': upload.labels}
+def get_rekognition_labels(job_id):
+    rekognition_client = get_rekognition_client()
+    while True:
+        response = rekognition_client.get_label_detection(
+            JobId=job_id,
+            AggregateBy="SEGMENTS",
+            SortBy="TIMESTAMP",
+        )
+        if response['JobStatus'] == 'SUCCEEDED':
+            return {'Labels': response['Labels']}
+        elif response['JobStatus'] == 'FAILED':
+            return {'JobStatus': 'FAILED'}, 500
+        time.sleep(5)

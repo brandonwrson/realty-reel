@@ -22,6 +22,7 @@ mamba install sqlalchemy=2.0 flask-sqlalchemy=3.0 -y
 mamba install flask-login=0.6 -y
 mamba install requests=2.31 -y
 mamba install boto3=1.26 -y
+mamba install moviepy=1.0 -y
 
 echo "Installing testing packages"
 
