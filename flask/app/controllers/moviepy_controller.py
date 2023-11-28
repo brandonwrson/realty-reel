@@ -5,6 +5,8 @@ import os
 from flask import Flask
 import json
 from moviepy.editor import *
+from app.models import Raw
+
 
 from flask import (
     g, session, make_response, current_app, jsonify

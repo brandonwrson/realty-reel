@@ -5,7 +5,6 @@ import os
 from flask import Flask
 from dotenv import load_dotenv
 from app.controllers.moviepy_controller import parseJSON, videoEdit
-from app.models import Raw
 
 
 basedir = os.path.abspath(os.path.dirname(__file__))
