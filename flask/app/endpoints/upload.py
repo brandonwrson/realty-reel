@@ -66,7 +66,7 @@ class Upload(Resource):
             upload.labels = label_data['Labels']
             db_session.add(upload)
             db_session.commit()
-            return upload.jsonWithLabels(), 200
+            return upload.json(), 200
 
         except Exception as e:
             os.remove(local_path)

@@ -10,13 +10,19 @@ from flask import (
     g, session, make_response, current_app, jsonify
 )
 
+def edit_video(raw_id):
+    upload = Raw.query.filter_by(raw_id=raw_id).first()
+    clips = parseJSON(upload.labels, "")
+    videoEdit(clips, upload.filepath)
+    return {'Labels': upload.labels}
+
 def parseJSON(data, userTags):
     
     # Hard-coded placeholder
     userTags = ["Kitchen", "Bathroom", "Living Room"]
 
     clips = []
-    for x in data["Labels"]:
+    for x in data:
         # Filters to clips with user label over 3 seconds long
         if ((x["Label"]["Name"] in userTags) and (x["DurationMillis"] > 2000) ):
             clips.append([x["Label"]["Name"],x["StartTimestampMillis"],x["EndTimestampMillis"]])
@@ -83,13 +89,13 @@ def parseJSON(data, userTags):
 
     return new_clips      
 
-def videoEdit(clips):
+def videoEdit(clips, local_dir):
 
     user = g.user
 
     # Input video (hard-coded temp)
-    video_title = "testhousetour2.mp4"
-    local_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], str(user.user_id),video_title)
+    # video_title = "testhousetour2.mp4"
+    # local_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], str(user.user_id),video_title)
     video = VideoFileClip(local_dir)
     
     # If vertical video, ensure it outputs as vertical

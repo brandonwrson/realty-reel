@@ -20,6 +20,7 @@ mamba install flask-restx=1.0 -y
 mamba install python-dotenv=1.0 -y
 mamba install sqlalchemy=2.0 -y
 mamba install flask-sqlalchemy=3.0 -y
+mamba install moviepy=1.0 -y
 
 echo "Installing testing packages"
 
