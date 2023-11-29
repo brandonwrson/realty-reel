@@ -116,6 +116,7 @@ class GetRaw(Resource):
 @upload_ns.route('/downloadraw/<int:upload_id>')
 class GetRawVid(Resource):
 #download endpoint for raw videos
+#TODO once the video editing is done have a different endpoint for the edited videos if nessecary
     def get(self, upload_id):
         user = g.user
         if user is None:
