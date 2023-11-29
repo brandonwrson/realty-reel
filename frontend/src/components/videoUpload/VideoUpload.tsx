@@ -43,9 +43,12 @@ const VideoUpload: React.FC<VideoUploadProps> = () => {
 
         try {
             // Create a FormData object with video file attached
-            const file = new File([fileData], 'video.mp4', { type: 'video/mp4' });
+            const fileType = fileData.type.split('/')[1]; 
+            const file = new File([fileData], `video.${fileType}`, { type: `video/${fileType}` });
             const formData = new FormData();
             formData.append('file', file);
+
+            console.log(file)
 
             const options = {
                 method: 'PUT',
