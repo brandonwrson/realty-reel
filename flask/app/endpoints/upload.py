@@ -1,8 +1,7 @@
 import os
-
 from flask_restx import Resource, reqparse
 from flask import (
-    g, session, make_response, current_app, jsonify
+    g, session, make_response, current_app, jsonify, send_file
 )
 from werkzeug.datastructures import FileStorage
 from werkzeug.utils import secure_filename
@@ -111,3 +110,24 @@ class GetRaw(Resource):
         
         uploads_data = [upload.json() for upload in uploads]
         return {'uploads': uploads_data}, 200
+
+    
+
+@upload_ns.route('/downloadraw/<int:upload_id>')
+class GetRawVid(Resource):
+#download endpoint for raw videos
+#TODO once the video editing is done have a different endpoint for the edited videos if nessecary
+    def get(self, upload_id):
+        user = g.user
+        if user is None:
+            return '{"message" : "Error user not logged in!"}', 401
+        
+        upload = Raw.query.filter_by(raw_id=upload_id).first()
+        if upload is None:
+            return '{"message" : "Error upload not found!"}', 404
+        
+        if upload.user != user:
+            return '{"message" : "Error upload not owned by user!"}', 401
+        
+        return send_file(os.path.join(os.path.dirname(current_app.root_path), upload.filepath), as_attachment=True)
+    
