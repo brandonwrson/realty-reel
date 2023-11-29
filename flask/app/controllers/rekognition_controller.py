@@ -4,6 +4,8 @@ from flask import current_app
 import os
 from flask import Flask
 from dotenv import load_dotenv
+from app.controllers.moviepy_controller import parseJSON, videoEdit
+
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 load_dotenv(os.path.join(basedir, '.env'))
@@ -37,6 +39,7 @@ def trigger_rekognition(bucket_name, s3_filename):
 
 def get_rekognition_labels(job_id):
     rekognition_client = get_rekognition_client()
+    out = {}
     while True:
         response = rekognition_client.get_label_detection(
             JobId=job_id,
@@ -44,9 +47,10 @@ def get_rekognition_labels(job_id):
             SortBy="TIMESTAMP",
         )
         if response['JobStatus'] == 'SUCCEEDED':
-            # Call another function on success
-            # another_function(response['Labels'])
-            return {'Labels': response['Labels']}
+            out = {'Labels': response['Labels']}
+            break
         elif response['JobStatus'] == 'FAILED':
-            return {'JobStatus': 'FAILED'}, 500
+            out = {'JobStatus': 'FAILED'}, 500
+            break
         time.sleep(5)
+    return out

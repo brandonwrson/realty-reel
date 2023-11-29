@@ -1,8 +1,7 @@
 import os
-
 from flask_restx import Resource, reqparse
 from flask import (
-    g, session, make_response, current_app, jsonify
+    g, session, make_response, current_app, jsonify, send_file
 )
 from werkzeug.datastructures import FileStorage
 from werkzeug.utils import secure_filename
@@ -11,7 +10,7 @@ from app.namespaces import upload_ns
 from app.db import db_session
 from app.models import Raw
 from app.helpers.extensions import VIDEO_EXT, IMAGE_EXT, GIF_EXT
-from app.helpers.aws_helpers import upload_to_s3
+from app.helpers.aws_helpers import upload_to_s3, delete_from_s3
 from app.controllers.rekognition_controller import trigger_rekognition, get_rekognition_labels
 
 ALLOWED_EXT = set(VIDEO_EXT + IMAGE_EXT + GIF_EXT)
@@ -52,12 +51,18 @@ class Upload(Resource):
             filename, ext = os.path.splitext(file.filename)
             new_name = secure_filename(f"{filename}_{i}{ext}")
             local_path = os.path.join(local_dir, new_name)
+            
+        print("Saving file to:", local_path)
         
         file.save(local_path)
+        
+        out = None
 
         try: 
+            print("Uploading to S3...")
             s3_bucket_name = 'rekognition-test2'
             s3_filename = upload_to_s3(local_path, new_name, s3_bucket_name)
+            print("Starting Rekognition...")
             job_id = trigger_rekognition(s3_bucket_name, s3_filename)
             label_data = get_rekognition_labels(job_id)
             if 'JobStatus' in label_data:
@@ -65,20 +70,28 @@ class Upload(Resource):
             
             #upload = Raw(user=g.user, filepath=local_path, size=os.path.getsize(local_path))
             upload = Raw(filepath=local_path, size=os.path.getsize(local_path))
+            print("Rekognition complete!")
+      
             upload.labels = label_data['Labels']
             db_session.add(upload)
             db_session.commit()
-            return upload.jsonWithLabels(), 200
+            
+            print("Added to database!")
 
         except Exception as e:
             os.remove(local_path)
-            return '{"message" : "Error processing file!", "error" : "'+str(e)+'" }', 500
+            out = {"message" : "Error processing file!", "error" : str(e) }, 500
+
+        try:
+            delete_from_s3(s3_filename, s3_bucket_name)
+            print("Deleted from S3!")
+        except Exception as e:
+            out = {"message" : "Error deleting from S3!", "error" : str(e) }, 500
         
-        # resp = make_response()
-        # resp.headers['Content-Type'] = 'application/json'
-        # resp.data = str(upload)
-        # resp.status_code = 200
-        # return resp
+        if out is not None:
+            return out
+        
+        return upload.json(), 200
     
 @upload_ns.route('/getId/<int:upload_id>')
 class GetRaw(Resource):
@@ -98,7 +111,7 @@ class GetRaw(Resource):
         return upload.json(), 200
     
 @upload_ns.route('/getUser')
-class GetRaw(Resource):
+class GetRawUser(Resource):
     
     def get(self):
         user = g.user
@@ -113,3 +126,24 @@ class GetRaw(Resource):
         
         uploads_data = [upload.json() for upload in uploads]
         return {'uploads': uploads_data}, 200
+
+    
+
+@upload_ns.route('/downloadraw/<int:upload_id>')
+class GetRawVid(Resource):
+#download endpoint for raw videos
+#TODO once the video editing is done have a different endpoint for the edited videos if nessecary
+    def get(self, upload_id):
+        user = g.user
+        if user is None:
+            return '{"message" : "Error user not logged in!"}', 401
+        
+        upload = Raw.query.filter_by(raw_id=upload_id).first()
+        if upload is None:
+            return '{"message" : "Error upload not found!"}', 404
+        
+        if upload.user != user:
+            return '{"message" : "Error upload not owned by user!"}', 401
+        
+        return send_file(os.path.join(os.path.dirname(current_app.root_path), upload.filepath), as_attachment=True)
+    

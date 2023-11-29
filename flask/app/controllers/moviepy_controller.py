@@ -1,0 +1,124 @@
+import boto3
+import time
+from flask import current_app
+import os
+from flask import Flask
+import json
+from moviepy.editor import *
+
+
+from flask import (
+    g, session, make_response, current_app, jsonify
+)
+
+def edit_video(upload):
+    clips = parseJSON(upload.labels, "")
+    videoEdit(clips, upload.filepath)
+    return {'Labels': upload.labels}
+
+def parseJSON(data, userTags):
+    
+    # Hard-coded placeholder
+    userTags = ["Kitchen", "Bathroom", "Living Room"]
+
+    clips = []
+    for x in data:
+        # Filters to clips with user label over 3 seconds long
+        if ((x["Label"]["Name"] in userTags) and (x["DurationMillis"] > 2000) ):
+            clips.append([x["Label"]["Name"],x["StartTimestampMillis"],x["EndTimestampMillis"]])
+
+    print("--- Initial Timestamps ---")
+    for x in clips:
+        print(x)
+
+    # Handle potential overlaps
+    for x in clips:
+        for y in clips:
+            if x[1] < y[1] and x[2] >= y[2]: # If x completely overlaps y: [x------(y---------)----------]
+                print("Full overlap detected between: ",x,"and",y,"\n")
+                y[0] = "remove" # Mark index for removal
+
+            if x[1] < y[1] and x[2] > y[1] and x[2] < y[2]: # If x partially overlaps y: [x------(y---]----)
+                print("partial overlap detected between: ",x,"and",y,"\n")
+                y[1] = x[2] # Include overlap in x and remove it from y
+
+    # Remove indices marked for removal
+    clips[:] = [x for x in clips if not (x[0] == 'remove')]
+
+    # Calculate desired clip runtime
+    targetRuntime = 30000 
+    clipsRuntime = 0
+    targetClipRuntime = (targetRuntime / len(clips))
+
+    # Get runtime of all clips before trimming
+    for x in clips:
+        length = x[2]-x[1]
+        clipsRuntime += length
+    print("Old clips length:",clipsRuntime)
+
+    # Trims clips > 5s to 5s until target runtime is met
+    for x in clips:
+        if (clipsRuntime > targetRuntime):
+            if (x[2]-x[1] > targetClipRuntime):
+                x[2] = x[2] - (length - targetClipRuntime) / 2
+                x[1] = x[1] + (length - targetClipRuntime) / 2
+                clipsRuntime = clipsRuntime - (length - targetClipRuntime)
+
+    # Get runtime of all clips after trimming (should be < 30000)
+    clipsRuntime = 0
+    for x in clips:
+        length = x[2]-x[1]
+        clipsRuntime += length
+
+    print("New clips length:",clipsRuntime,"\n")
+
+    # Groups elements in order they naturally appear (if first clip is kitchen, put all kitchen first, etc.)
+    new_clips = [] # Temp array
+    alreadyDone = [] # Track if element has already been sorted
+    for x in clips:
+        if x[0] not in alreadyDone:
+            alreadyDone.append(x[0])
+            for y in clips:
+                if x[0] == y[0]:
+                    new_clips.append(y)
+    
+    # Print final clips
+    print("--- Final Timestamps ---")
+    for x in new_clips:
+        print(x)
+
+    return new_clips      
+
+def videoEdit(clips, local_dir):
+
+    user = g.user
+
+    # Input video (hard-coded temp)
+    # video_title = "testhousetour2.mp4"
+    # local_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], str(user.user_id),video_title)
+    video = VideoFileClip(local_dir)
+    
+    # If vertical video, ensure it outputs as vertical
+    if video.rotation == 90:
+        video = video.resize(video.size[::-1])
+        video.rotation = 0
+
+    # Add clips to list of subclips
+    subclips = []
+    for x in clips:
+        subclips.append(video.subclip(x[1] / 1000,x[2] / 1000)) # converts ms to s rounded down
+
+    # Concatenate clips
+    final_clip = concatenate_videoclips(subclips)
+
+    # Remove audio
+    final_clip = final_clip.without_audio()
+
+    # Create final video
+    edited_title = os.path.basename(local_dir)
+    edited_title = ".".join(edited_title.split(".")[:-1]) + "_edited.mp4"
+    
+    local_dir = os.path.join(current_app.config['EDITED_FOLDER'], str(user.user_id), edited_title)
+    if not os.path.exists(os.path.dirname(local_dir)):
+            os.makedirs(os.path.dirname(local_dir))
+    final_clip.write_videofile(local_dir, codec='libx264', audio_codec='aac', fps=24, threads=4)
