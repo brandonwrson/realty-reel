@@ -1,6 +1,7 @@
 import React from "react";
 import { StyleSheet, View, Text } from "react-native";
 import Button from "../input/buttons/Button";
+import VideoUpload from "../videoUpload/VideoUpload";
 
 interface TagSelectionProps {
     onNextPress: () => void;
@@ -21,12 +22,7 @@ const TakeVideo = ({ onNextPress }: TagSelectionProps) => {
                 ></Button>
             </View>
             <View style={styles.button}>
-                <Button
-                    enabled
-                    label="Upload A video"
-                    size="small"
-                    onPress={() => {}}
-                ></Button>
+                <VideoUpload></VideoUpload>
             </View>
         </>
     );

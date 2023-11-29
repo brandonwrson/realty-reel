@@ -32,14 +32,15 @@ class Upload(Resource):
         if file.filename == '':
             return '{"message" : "Error empty filename!"}', 400
         
-        user = g.user
-        if user is None:
-            return '{"message" : "Error user not logged in!"}', 401
+        # user = g.user
+        # if user is None:
+        #     return '{"message" : "Error user not logged in!"}', 401
         
         if not allowed_file(file.filename):
             return '{"message" : "Error file type not allowed!"}', 400
         
-        local_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], str(user.user_id))
+        #local_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], str(user.user_id))
+        local_dir = os.path.join(current_app.config['UPLOAD_FOLDER'])
         if not os.path.exists(local_dir):
             os.makedirs(local_dir)
         
@@ -62,7 +63,8 @@ class Upload(Resource):
             if 'JobStatus' in label_data:
                 return label_data, 500
             
-            upload = Raw(user=g.user, filepath=local_path, size=os.path.getsize(local_path))
+            #upload = Raw(user=g.user, filepath=local_path, size=os.path.getsize(local_path))
+            upload = Raw(filepath=local_path, size=os.path.getsize(local_path))
             upload.labels = label_data['Labels']
             db_session.add(upload)
             db_session.commit()
