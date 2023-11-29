@@ -18,12 +18,16 @@ import app.clean as clean
 
 import sys
 
-
+from flask_cors import CORS
 
 
 def create_app(test_config=None):
     # create and configure the app
     app = Flask(__name__, instance_relative_config=True)
+    
+    # Enable CORS for the entire app
+    CORS(app)
+    
     getAllConfig(app)
 
     login = LoginManager()

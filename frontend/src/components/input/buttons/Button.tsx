@@ -23,7 +23,7 @@ const Button: React.FC<ButtonProps> = ({
     label,
     size,
     iconName,
-    enabled,
+    enabled = true,
     error,
     onPress,
 }) => {
