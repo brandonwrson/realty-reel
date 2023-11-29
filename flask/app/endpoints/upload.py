@@ -1,8 +1,7 @@
 import os
-import sys
 from flask_restx import Resource, reqparse
 from flask import (
-    g, session, make_response, current_app, jsonify, send_file, send_from_directory
+    g, session, make_response, current_app, jsonify, send_file
 )
 from werkzeug.datastructures import FileStorage
 from werkzeug.utils import secure_filename
@@ -39,7 +38,7 @@ class Upload(Resource):
         if not allowed_file(file.filename):
             return '{"message" : "Error file type not allowed!"}', 400
         
-        local_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], str(1))
+        local_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], str(user.user_id))
         if not os.path.exists(local_dir):
             os.makedirs(local_dir)
         
