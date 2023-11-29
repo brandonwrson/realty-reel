@@ -1,6 +1,8 @@
 import React from "react";
 import { View, Text, Image, StyleSheet } from "react-native";
 import DashedButton from "../input/buttons/DashedButton";
+import ProjectThumbnail from "../projectThumbnail/ProjectThumbnail";
+
 interface Project {
     title: string;
     status: string;
@@ -29,23 +31,15 @@ const HomePage = ({
                 <Image source={houseImage} style={styles.houseImage} />
             ) : (
                 projects.map((project, index) => (
-                    <View key={index} style={styles.projectContainer}>
-                        <Image
-                            source={
-                                project.image.startsWith("http")
-                                    ? { uri: project.image }
-                                    : require(project.image)
-                            }
-                            style={styles.projectImage}
+                    <View style={styles.projectContainer}>
+                        <ProjectThumbnail
+                            key={index}
+                            image={project.image}
+                            title={project.title}
+                            status={project.status}
+                            progress={project.progress}
                         />
-                        <Text style={styles.projectTitle}>{project.title}</Text>
-                        <Text style={styles.projectStatus}>
-                            {project.status}
-                        </Text>
-                        <Text style={styles.projectProgress}>
-                            {String(project.progress)}
-                        </Text>
-                    </View>
+                     </View>
                 ))
             )}
             <Text style={styles.placeholderText}>
@@ -96,6 +90,7 @@ const styles = StyleSheet.create({
     projectContainer: {
         marginBottom: 16,
         alignItems: "center",
+        flexDirection: "row"
     },
     projectImage: {
         width: 100, // Adjust the size as needed
