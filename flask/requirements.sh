@@ -10,20 +10,21 @@ echo "Installing PyPy 7.3 and Python 3.9"
 
 mamba install pypy=7.3 python=3.9 -y
 
-echo "Installing Flask 2.3"
+echo "Installing Flask 2.3 and supporting packages"
 
-mamba install flask=2.3 -y
+mamba install flask=2.3 jsonschema=4.17 flask-restx=1.0 sqlalchemy=2.0 flask-sqlalchemy=3.0 -y
 
 echo "Installing supporting packages"
 
-mamba install flask-restx=1.0 -y
 mamba install python-dotenv=1.0 -y
-mamba install sqlalchemy=2.0 flask-sqlalchemy=3.0 -y
-mamba install flask-login=0.6 -y
 mamba install requests=2.31 -y
 mamba install boto3=1.26 -y
-mamba install moviepy=1.0 -y
 
 echo "Installing testing packages"
 
 mamba install pytest=7.4 coverage=7.2 mutmut=2.4 -y
+
+echo "Installing pip packages"
+
+pip install moviepy==1.0.3
+pip install flask_login==0.6.3
