@@ -5,15 +5,13 @@ import os
 from flask import Flask
 import json
 from moviepy.editor import *
-from app.models import Raw
 
 
 from flask import (
     g, session, make_response, current_app, jsonify
 )
 
-def edit_video(raw_id):
-    upload = Raw.query.filter_by(raw_id=raw_id).first()
+def edit_video(upload):
     clips = parseJSON(upload.labels, "")
     videoEdit(clips, upload.filepath)
     return {'Labels': upload.labels}

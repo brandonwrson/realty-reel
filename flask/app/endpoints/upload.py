@@ -11,7 +11,7 @@ from app.namespaces import upload_ns
 from app.db import db_session
 from app.models import Raw
 from app.helpers.extensions import VIDEO_EXT, IMAGE_EXT, GIF_EXT
-from app.helpers.aws_helpers import upload_to_s3
+from app.helpers.aws_helpers import upload_to_s3, delete_from_s3
 from app.controllers.rekognition_controller import trigger_rekognition, get_rekognition_labels
 
 ALLOWED_EXT = set(VIDEO_EXT + IMAGE_EXT + GIF_EXT)
@@ -51,32 +51,46 @@ class Upload(Resource):
             filename, ext = os.path.splitext(file.filename)
             new_name = secure_filename(f"{filename}_{i}{ext}")
             local_path = os.path.join(local_dir, new_name)
+            
+        print("Saving file to:", local_path)
         
         file.save(local_path)
+        
+        out = None
 
         try: 
+            print("Uploading to S3...")
             s3_bucket_name = 'rekognition-test2'
             s3_filename = upload_to_s3(local_path, new_name, s3_bucket_name)
+            print("Starting Rekognition...")
             job_id = trigger_rekognition(s3_bucket_name, s3_filename)
             label_data = get_rekognition_labels(job_id)
             if 'JobStatus' in label_data:
                 return label_data, 500
             
+            print("Rekognition complete!")
+            
             upload = Raw(user=g.user, filepath=local_path, size=os.path.getsize(local_path))
             upload.labels = label_data['Labels']
             db_session.add(upload)
             db_session.commit()
-            return upload.json(), 200
+            
+            print("Added to database!")
 
         except Exception as e:
             os.remove(local_path)
-            return '{"message" : "Error processing file!", "error" : "'+str(e)+'" }', 500
+            out = {"message" : "Error processing file!", "error" : str(e) }, 500
+
+        try:
+            delete_from_s3(s3_filename, s3_bucket_name)
+            print("Deleted from S3!")
+        except Exception as e:
+            out = {"message" : "Error deleting from S3!", "error" : str(e) }, 500
         
-        # resp = make_response()
-        # resp.headers['Content-Type'] = 'application/json'
-        # resp.data = str(upload)
-        # resp.status_code = 200
-        # return resp
+        if out is not None:
+            return out
+        
+        return upload.json(), 200
     
 @upload_ns.route('/getId/<int:upload_id>')
 class GetRaw(Resource):

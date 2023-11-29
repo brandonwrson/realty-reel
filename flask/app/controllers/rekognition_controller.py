@@ -39,6 +39,7 @@ def trigger_rekognition(bucket_name, s3_filename):
 
 def get_rekognition_labels(job_id):
     rekognition_client = get_rekognition_client()
+    out = {}
     while True:
         response = rekognition_client.get_label_detection(
             JobId=job_id,
@@ -46,7 +47,10 @@ def get_rekognition_labels(job_id):
             SortBy="TIMESTAMP",
         )
         if response['JobStatus'] == 'SUCCEEDED':
-            return {'Labels': response['Labels']}
+            out = {'Labels': response['Labels']}
+            break
         elif response['JobStatus'] == 'FAILED':
-            return {'JobStatus': 'FAILED'}, 500
+            out = {'JobStatus': 'FAILED'}, 500
+            break
         time.sleep(5)
+    return out
