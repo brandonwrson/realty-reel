@@ -3,13 +3,13 @@ import { StyleSheet, View, Button } from "react-native";
 import HomePage from "./src/components/views/homePage";
 import CreateCampaign from "./src/components/views/createCampaign";
 
-const exampleProjects = [
-    {
-      title: "Project 1",
-      status: "Processing",
-      progress: 0.8,
-      image: "https://images.rawpixel.com/image_800/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTA1L2ZsMTk1MTAyNjQ5NDktaW1hZ2Uta3liZW1xZnMuanBn.jpg",
-    },
+const exampleProjects: any = [
+    // {
+    //   title: "Project 1",
+    //   status: "Processing",
+    //   progress: 0.8,
+    //   image: "https://images.rawpixel.com/image_800/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTA1L2ZsMTk1MTAyNjQ5NDktaW1hZ2Uta3liZW1xZnMuanBn.jpg",
+    // },
     // Add more projects as needed...
 ];
 

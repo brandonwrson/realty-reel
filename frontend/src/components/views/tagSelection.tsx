@@ -59,10 +59,10 @@ const TagSelection: React.FC<TagSelectionProps> = ({ onNextPress }) => {
     return (
         <>
             <form onSubmit={formik.handleSubmit} style={styles.form}>
-                <Text style={styles.subheader}>
-                    What Do You Want Your Video To Highlight?
-                </Text>
                 <View style={styles.container}>
+                    <Text style={styles.subheader}>
+                        What Do You Want Your Video To Highlight?
+                    </Text>
                     {availableTags.map((tag) => (
                         <Chip
                             key={tag.label}
@@ -111,10 +111,12 @@ const styles = StyleSheet.create({
         gap: 10,
         marginBottom: 10,
         marginTop: 20,
+        marginHorizontal: 10,
     },
     rowText: {
         color: "white",
         marginBottom: 50,
+        marginHorizontal: 10,
     },
     button: {
         marginTop: 70,

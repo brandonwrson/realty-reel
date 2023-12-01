@@ -39,7 +39,7 @@ const HomePage = ({
                             status={project.status}
                             progress={project.progress}
                         />
-                     </View>
+                    </View>
                 ))
             )}
             <Text style={styles.placeholderText}>
@@ -81,8 +81,8 @@ const styles = StyleSheet.create({
     },
     houseImage: {
         marginTop: 83,
-        width: 140, // Adjust the size as needed
-        height: 82, // Adjust the size as needed
+        width: 140,
+        height: 82,
         resizeMode: "contain",
         alignSelf: "center",
         marginBottom: 10,
@@ -90,11 +90,11 @@ const styles = StyleSheet.create({
     projectContainer: {
         marginBottom: 16,
         alignItems: "center",
-        flexDirection: "row"
+        flexDirection: "row",
     },
     projectImage: {
-        width: 100, // Adjust the size as needed
-        height: 100, // Adjust the size as needed
+        width: 100,
+        height: 100,
         resizeMode: "contain",
     },
     projectTitle: {
