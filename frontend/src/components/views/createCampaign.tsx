@@ -26,46 +26,52 @@ const CreateCampaign = () => {
 
     return (
         <>
-            <View style={styles.headerContainer}>
-                <Text style={styles.header}>{title}</Text>
+            <View style={styles.container}>
+                <View style={styles.headerContainer}>
+                    <Text style={styles.header}>{title}</Text>
+                </View>
+                {currentStep === 1 && (
+                    <Formik
+                        initialValues={{ projectName: "" }}
+                        validationSchema={projectSchema}
+                        onSubmit={(values) => {
+                            setTitle(values.projectName);
+                            handleNextStep();
+                        }}
+                    >
+                        {(formik) => (
+                            <View style={styles.container}>
+                                <Text style={styles.subheader}>
+                                    Name Your New Campaign
+                                </Text>
+                                <TextInput
+                                    title="Project Name"
+                                    required
+                                    hint="Enter your project name"
+                                    error={formik.errors.projectName}
+                                    touched={formik.touched.projectName}
+                                    onChangeText={formik.handleChange(
+                                        "projectName"
+                                    )}
+                                />
+                                <Button
+                                    enabled={formik.isValid && formik.dirty}
+                                    size="small"
+                                    label="Next (1/3)"
+                                    onPress={formik.handleSubmit}
+                                />
+                            </View>
+                        )}
+                    </Formik>
+                )}
+                {currentStep === 2 && <Form onNextPress={handleNextStep} />}
+                {currentStep === 3 && (
+                    <TagSelection onNextPress={handleNextStep} />
+                )}
+                {currentStep === 4 && (
+                    <TakeVideo onNextPress={handleNextStep} />
+                )}
             </View>
-            {currentStep === 1 && (
-                <Formik
-                    initialValues={{ projectName: "" }}
-                    validationSchema={projectSchema}
-                    onSubmit={(values) => {
-                        setTitle(values.projectName);
-                        handleNextStep();
-                    }}
-                >
-                    {(formik) => (
-                        <View style={styles.container}>
-                            <Text style={styles.subheader}>
-                                Name Your New Campaign
-                            </Text>
-                            <TextInput
-                                title="Project Name"
-                                required
-                                hint="Enter your project name"
-                                error={formik.errors.projectName}
-                                touched={formik.touched.projectName}
-                                onChangeText={formik.handleChange(
-                                    "projectName"
-                                )}
-                            />
-                            <Button
-                                enabled={formik.isValid && formik.dirty}
-                                size="small"
-                                label="Next (1/3)"
-                                onPress={formik.handleSubmit}
-                            />
-                        </View>
-                    )}
-                </Formik>
-            )}
-            {currentStep === 2 && <Form onNextPress={handleNextStep} />}
-            {currentStep === 3 && <TagSelection onNextPress={handleNextStep} />}
-            {currentStep === 4 && <TakeVideo onNextPress={handleNextStep} />}
         </>
     );
 };
