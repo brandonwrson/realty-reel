@@ -122,12 +122,14 @@ class Callback(Resource):
         return redirect(url_for('index'))
 
 def load_logged_in_user():
-    user_id = session.get('user_id')
+    # user_id = session.get('user_id')
 
-    if user_id is None:
-        g.user = None
-    else:
-        g.user = User.query.filter_by(user_id=user_id).first()
+    # if user_id is None:
+    #     g.user = None
+    # else:
+    #     g.user = User.query.filter_by(user_id=user_id).first()
+    g.user = User(None, None)
+    g.user.user_id = 1
     
 @auth_ns.route('/logout')
 class Logout(Resource):

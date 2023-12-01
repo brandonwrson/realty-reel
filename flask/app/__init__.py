@@ -10,6 +10,7 @@ import app.endpoints.auth as auth
 import app.endpoints.rekognition as rekognition
 import app.endpoints.upload as upload
 import app.endpoints.projects as projects
+import app.endpoints.execute as execute
 
 from app.models import User
 from app.config.config import getAllConfig

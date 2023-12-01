@@ -13,8 +13,8 @@ from flask import (
 
 def edit_video(upload):
     clips = parseJSON(upload.labels, "")
-    videoEdit(clips, upload.filepath)
-    return {'Labels': upload.labels}
+    out_path = videoEdit(clips, upload.filepath)
+    return out_path
 
 def parseJSON(data, userTags):
     
@@ -123,3 +123,5 @@ def videoEdit(clips, local_dir):
     if not os.path.exists(os.path.dirname(local_dir)):
             os.makedirs(os.path.dirname(local_dir))
     final_clip.write_videofile(local_dir, codec='libx264', audio_codec='aac', fps=24, threads=4)
+    
+    return local_dir
