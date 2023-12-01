@@ -91,7 +91,7 @@ def parseJSON(data, userTags):
 
 def videoEdit(clips, local_dir):
 
-    user = g.user
+    #user = g.user
 
     # Input video (hard-coded temp)
     # video_title = "testhousetour2.mp4"
@@ -118,7 +118,8 @@ def videoEdit(clips, local_dir):
     edited_title = os.path.basename(local_dir)
     edited_title = ".".join(edited_title.split(".")[:-1]) + "_edited.mp4"
     
-    local_dir = os.path.join(current_app.config['EDITED_FOLDER'], str(user.user_id), edited_title)
+    #local_dir = os.path.join(current_app.config['EDITED_FOLDER'], str(user.user_id), edited_title)
+    local_dir = os.path.join(current_app.config['EDITED_FOLDER'], edited_title)
     if not os.path.exists(os.path.dirname(local_dir)):
             os.makedirs(os.path.dirname(local_dir))
     final_clip.write_videofile(local_dir, codec='libx264', audio_codec='aac', fps=24, threads=4)
