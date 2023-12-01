@@ -1,12 +1,5 @@
-from flask_restx import Namespace, Resource, reqparse
-from app.controllers.rekognition_controller import get_rekognition_client, get_rekognition_labels
+from flask_restx import Resource
 from app.controllers.moviepy_controller import edit_video
-from flask import request, current_app
-from werkzeug.utils import secure_filename
-import boto3
-import os
-import time
-from botocore.exceptions import NoCredentialsError
 from app.models import Raw
 
 
@@ -18,7 +11,22 @@ class GetVideoLabelsResource(Resource):
         upload = Raw.query.filter_by(raw_id=raw_id).first()
         if upload is None:
             return {'message': 'Error raw_id not found'}, 404
-        out = edit_video(upload)
+        out = upload.labels
+        
+        return out, 200
+    
+    
+from app.namespaces import edit_ns
+@edit_ns.route('/edit-video/<raw_id>')
+class GetVideoLabelsResource(Resource):
+    def get(self, raw_id):
+        upload = Raw.query.filter_by(raw_id=raw_id).first()
+        if upload is None:
+            return {'message': 'Error raw_id not found'}, 404
+        
+        edit_video(upload)
+        
+        out = {'message': 'Video edited successfully'}
         
         return out, 200
 
