@@ -12,7 +12,7 @@ mamba install pypy=7.3 python=3.9 -y
 
 echo "Installing Flask 2.3 and supporting packages"
 
-mamba install flask=2.3 jsonschema=4.17 flask-restx=1.0 sqlalchemy=2.0 flask-sqlalchemy=3.0 -y
+mamba install flask=2.3 jsonschema=4.17 flask-restx=1.0 sqlalchemy=2.0 flask-sqlalchemy=3.0 flask_cors=3.0 -y
 
 echo "Installing supporting packages"
 
