@@ -282,7 +282,6 @@ const Form: React.FC<FormProps> = ({ onNextPress }) => {
 const styles = StyleSheet.create({
     form: {
         width: "90%",
-        marginTop: 20,
     },
     subheader: {
         color: "#FFF",

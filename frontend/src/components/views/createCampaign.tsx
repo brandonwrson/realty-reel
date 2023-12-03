@@ -80,10 +80,12 @@ const styles = StyleSheet.create({
     headerContainer: {
         width: "90%",
         marginBottom: 20,
+        alignItems: "center",
     },
     container: {
         width: "90%",
         gap: 20,
+        alignItems: "center",
     },
     subheader: {
         color: "#FFF",
@@ -97,7 +99,7 @@ const styles = StyleSheet.create({
         fontFamily: "Inter",
         fontSize: 30,
         fontWeight: "800",
-        marginLeft: 10,
+        alignSelf: "center",
     },
 });
 
