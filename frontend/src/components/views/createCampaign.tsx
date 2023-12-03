@@ -9,15 +9,15 @@ import TagSelection from "./tagSelection";
 import TakeVideo from "./takeVideo";
 
 // Define the validation schema for the first step
-const projectSchema = Yup.object().shape({
-    projectName: Yup.string()
-        .required("A project name is required")
-        .min(2, "Project name must be at least 2 characters")
-        .max(50, "Project name can't be longer than 50 characters"),
+const campaignSchema = Yup.object().shape({
+    campaignName: Yup.string()
+        .required("A campaign name is required")
+        .min(2, "Campaign name must be at least 2 characters")
+        .max(50, "Campaign name can't be longer than 50 characters"),
 });
 
 const CreateCampaign = () => {
-    const [title, setTitle] = useState("My Project");
+    const [title, setTitle] = useState("My Campaign");
     const [currentStep, setCurrentStep] = useState(1);
 
     const handleNextStep = () => {
@@ -32,10 +32,10 @@ const CreateCampaign = () => {
                 </View>
                 {currentStep === 1 && (
                     <Formik
-                        initialValues={{ projectName: "" }}
-                        validationSchema={projectSchema}
+                        initialValues={{ campaignName: "" }}
+                        validationSchema={campaignSchema}
                         onSubmit={(values) => {
-                            setTitle(values.projectName);
+                            setTitle(values.campaignName);
                             handleNextStep();
                         }}
                     >
@@ -45,13 +45,13 @@ const CreateCampaign = () => {
                                     Name Your New Campaign
                                 </Text>
                                 <TextInput
-                                    title="Project Name"
+                                    title="Campaign Name"
                                     required
-                                    hint="Enter your project name"
-                                    error={formik.errors.projectName}
-                                    touched={formik.touched.projectName}
+                                    hint="Enter your campaign name"
+                                    error={formik.errors.campaignName}
+                                    touched={formik.touched.campaignName}
                                     onChangeText={formik.handleChange(
-                                        "projectName"
+                                        "campaignName"
                                     )}
                                 />
                                 <Button
