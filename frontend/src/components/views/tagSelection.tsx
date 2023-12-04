@@ -110,7 +110,6 @@ const styles = StyleSheet.create({
         flexWrap: "wrap",
         gap: 10,
         marginBottom: 10,
-        marginTop: 20,
         marginHorizontal: 10,
     },
     rowText: {
