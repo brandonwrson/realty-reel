@@ -31,9 +31,8 @@ const TakeVideo = ({ onNextPress }: TagSelectionProps) => {
 const styles = StyleSheet.create({
     subheader: {
         color: "#FFF",
-        fontFamily: "Inter",
+        fontFamily: "Inter_700Bold",
         fontSize: 20,
-        fontWeight: "700",
         marginBottom: 20,
         alignSelf: "center",
     },

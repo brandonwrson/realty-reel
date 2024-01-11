@@ -1,7 +1,19 @@
 import React, { useState } from "react";
-import { StyleSheet, View, Button } from "react-native";
+import { StyleSheet, View, Button, Text } from "react-native";
 import HomePage from "./src/components/views/homePage";
 import CreateCampaign from "./src/components/views/createCampaign";
+import {
+    useFonts,
+    Inter_100Thin,
+    Inter_200ExtraLight,
+    Inter_300Light,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Inter_800ExtraBold,
+    Inter_900Black,
+} from '@expo-google-fonts/inter';
 
 const exampleProjects: any = [
     // {
@@ -19,6 +31,22 @@ export default function App() {
     const goToCreateCampaign = () => {
         setCurrentStep(2);
     };
+
+    const [fontsLoaded] = useFonts({
+        Inter_100Thin,
+        Inter_200ExtraLight,
+        Inter_300Light,
+        Inter_400Regular,
+        Inter_500Medium,
+        Inter_600SemiBold,
+        Inter_700Bold,
+        Inter_800ExtraBold,
+        Inter_900Black,
+    });
+
+    if (!fontsLoaded) {
+        return <Text>Loading...</Text>;
+    }
 
     return (
         <View style={styles.container}>

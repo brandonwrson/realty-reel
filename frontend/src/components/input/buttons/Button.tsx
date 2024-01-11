@@ -43,14 +43,20 @@ const Button: React.FC<ButtonProps> = ({
                 >
                     {label}
                 </Text>
+           
                 {iconName && (
-                    <Icon
-                        name={iconName}
-                        style={
+                    <View 
+                        style= {
                             enabled ? styles.enabledIcon : styles.disabledIcon
                         }
-                    ></Icon>
+                    >
+                        <Icon
+                            name={iconName}
+                            color={ enabled ? "white" : "#828282"}
+                        ></Icon>
+                    </View>
                 )}
+                
             </TouchableOpacity>
             {error && <Text style={styles.errorText}>{error}</Text>}
         </View>
@@ -88,28 +94,24 @@ const styles = StyleSheet.create({
         flexDirection: "row",
     },
     enabledIcon: {
-        color: "white",
         alignSelf: "center",
         marginLeft: 10,
     },
     disabledIcon: {
-        color: "#828282",
         alignSelf: "center",
         marginLeft: 10,
     },
     enabledLabel: {
         color: "#FFF",
-        fontFamily: "Inter",
+        fontFamily: "Inter_700Bold",
         fontSize: 15,
         fontStyle: "normal",
-        fontWeight: "700",
     },
     disabledLabel: {
         color: "#828282",
-        fontFamily: "Inter",
+        fontFamily: "Inter_700Bold",
         fontSize: 15,
         fontStyle: "normal",
-        fontWeight: "700",
     },
 });
 
