@@ -1,10 +1,22 @@
 import React, { useState, useRef } from "react";
-import { StyleSheet, View, Animated, Dimensions } from "react-native";
+import { StyleSheet, View, Animated, Dimensions, Text } from "react-native";
 import HomePage from "./src/components/views/homePage";
 import CreateCampaign from "./src/components/views/createCampaign";
 import LoginPage from "./src/components/views/loginPage";
 
 const screenHeight = Dimensions.get("window").height; // Get the screen height
+import {
+    useFonts,
+    Inter_100Thin,
+    Inter_200ExtraLight,
+    Inter_300Light,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Inter_800ExtraBold,
+    Inter_900Black,
+} from "@expo-google-fonts/inter";
 
 const exampleProjects: any = [
     // {
@@ -49,6 +61,22 @@ export default function App() {
 
         setLoggedIn(!loggedIn);
     };
+
+    const [fontsLoaded] = useFonts({
+        Inter_100Thin,
+        Inter_200ExtraLight,
+        Inter_300Light,
+        Inter_400Regular,
+        Inter_500Medium,
+        Inter_600SemiBold,
+        Inter_700Bold,
+        Inter_800ExtraBold,
+        Inter_900Black,
+    });
+
+    if (!fontsLoaded) {
+        return <Text>Loading...</Text>;
+    }
 
     return (
         <View style={styles.container}>

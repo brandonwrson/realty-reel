@@ -64,18 +64,16 @@ const styles = StyleSheet.create({
     },
     greeting: {
         color: "#FFF",
-        fontFamily: "Inter",
+        fontFamily: "Inter_800ExtraBold",
         fontSize: 30,
         fontStyle: "normal",
-        fontWeight: "800",
         lineHeight: undefined,
     },
     intro: {
         color: "#FFF",
-        fontFamily: "Inter",
+        fontFamily: "Inter_800ExtraBold",
         fontSize: 30,
         fontStyle: "normal",
-        fontWeight: "800",
         lineHeight: undefined,
         marginBottom: 20,
     },
@@ -113,9 +111,8 @@ const styles = StyleSheet.create({
     placeholderText: {
         color: "#FFF",
         textAlign: "center",
-        fontFamily: "Inter",
+        fontFamily: "Inter_300Light",
         fontSize: 14,
-        fontWeight: "300",
         marginBottom: 70,
     },
 });

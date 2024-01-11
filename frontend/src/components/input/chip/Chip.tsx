@@ -42,10 +42,9 @@ const styles = StyleSheet.create({
     selectedChip: {
         color: "#1E2430",
         borderRadius: 50,
-        fontFamily: "Inter",
+        fontFamily: "Inter_600SemiBold",
         fontSize: 12,
         fontStyle: "normal",
-        fontWeight: "600",
         backgroundColor: "white !important",
         borderColor: "white",
     },
@@ -53,10 +52,9 @@ const styles = StyleSheet.create({
         backgroundColor: "transparent",
         color: "#FFF",
         borderRadius: 50,
-        fontFamily: "Inter",
+        fontFamily: "Inter_600SemiBold",
         fontSize: 12,
         fontStyle: "normal",
-        fontWeight: "600",
         borderColor: "#FFF",
     },
     input: {

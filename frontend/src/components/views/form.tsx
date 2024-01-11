@@ -285,9 +285,8 @@ const styles = StyleSheet.create({
     },
     subheader: {
         color: "#FFF",
-        fontFamily: "Inter",
+        fontFamily: "Inter_700Bold",
         fontSize: 20,
-        fontWeight: "700",
         marginHorizontal: 10,
     },
     container: {
