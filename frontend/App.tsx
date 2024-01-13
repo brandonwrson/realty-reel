@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { StyleSheet, View, Button, Text } from "react-native";
 import HomePage from "./src/components/views/homePage";
 import CreateCampaign from "./src/components/views/createCampaign";
@@ -43,9 +43,9 @@ export default function App() {
         Inter_800ExtraBold,
         Inter_900Black,
     });
-
+    
     if (!fontsLoaded) {
-        return <Text>Loading...</Text>;
+        return null;
     }
 
     return (
