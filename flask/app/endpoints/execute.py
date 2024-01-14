@@ -14,13 +14,14 @@ from app.helpers.aws_helpers import upload_to_s3, delete_from_s3
 from app.controllers.rekognition_controller import trigger_rekognition, get_rekognition_labels
 from app.controllers.moviepy_controller import edit_video
 
-ALLOWED_EXT = set(VIDEO_EXT + IMAGE_EXT + GIF_EXT)
+ALLOWED_EXT = set(VIDEO_EXT)
 
 def allowed_file(filename):
     return '.' in filename and filename.split('.')[-1].lower() in ALLOWED_EXT
 
 file_upload = exec_ns.parser()
 file_upload.add_argument('file', type=FileStorage, location='files', required=True, help='File to be uploaded')
+file_upload.add_argument('tags', type=str, required=True, help='Tags to be added to the video')
 
 @exec_ns.route('/')
 class ExecuteAll(Resource):
@@ -86,7 +87,9 @@ class ExecuteAll(Resource):
             out = {"message" : "Error deleting from S3!", "error" : str(e) }, 500
         
         print("Editing video...")
-        out_path = edit_video(upload)
+        tags = args['tags'].split(',')
+        print(f"tags: {tags}")
+        out_path = edit_video(upload, tags)
         
         print("Removing raw file...")
         os.remove(local_path)
