@@ -4,14 +4,12 @@ from flask import (
     g, session, make_response, current_app, jsonify, send_file
 )
 from werkzeug.datastructures import FileStorage
-from werkzeug.utils import secure_filename
 
 from app.namespaces import upload_ns
 from app.db import db_session
 from app.models import Raw
 from app.helpers.extensions import VIDEO_EXT, IMAGE_EXT, GIF_EXT
-from app.helpers.aws_helpers import upload_to_s3, delete_from_s3
-from app.controllers.rekognition_controller import trigger_rekognition, get_rekognition_labels
+from app.controllers.file_controller import save_file, delete_file
 
 ALLOWED_EXT = set(VIDEO_EXT + IMAGE_EXT + GIF_EXT)
 
@@ -29,84 +27,35 @@ class Upload(Resource):
         args = file_upload.parse_args()
         file = args['file']
         if file.filename == '':
-            return '{"message" : "Error empty filename!"}', 400
+            return {"message" : "Error empty filename!"}, 400
         
-        # user = g.user
-        # if user is None:
-        #     return '{"message" : "Error user not logged in!"}', 401
+        user = g.user
+        if user is None:
+            return {"message" : "Error user not logged in!"}, 401
         
         if not allowed_file(file.filename):
-            return '{"message" : "Error file type not allowed!"}', 400
+            return {"message" : "Error file type not allowed!"}, 400
         
-        #local_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], str(user.user_id))
-        local_dir = os.path.join(current_app.config['UPLOAD_FOLDER'])
-        if not os.path.exists(local_dir):
-            os.makedirs(local_dir)
-        
-        local_path = os.path.join(local_dir, secure_filename(file.filename))
-        new_name = file.filename
-        i = 0
-        while os.path.exists(local_path):
-            i += 1
-            filename, ext = os.path.splitext(file.filename)
-            new_name = secure_filename(f"{filename}_{i}{ext}")
-            local_path = os.path.join(local_dir, new_name)
-            
-        print("Saving file to:", local_path)
-        
-        file.save(local_path)
-        
-        out = None
-
-        try: 
-            print("Uploading to S3...")
-            s3_bucket_name = 'rekognition-test2'
-            s3_filename = upload_to_s3(local_path, new_name, s3_bucket_name)
-            print("Starting Rekognition...")
-            job_id = trigger_rekognition(s3_bucket_name, s3_filename)
-            label_data = get_rekognition_labels(job_id)
-            if 'JobStatus' in label_data:
-                return label_data, 500
-            
-            #upload = Raw(user=g.user, filepath=local_path, size=os.path.getsize(local_path))
-            upload = Raw(filepath=local_path, size=os.path.getsize(local_path))
-            print("Rekognition complete!")
-      
-            upload.labels = label_data['Labels']
-            db_session.add(upload)
-            db_session.commit()
-            
-            print("Added to database!")
-
-        except Exception as e:
-            os.remove(local_path)
-            out = {"message" : "Error processing file!", "error" : str(e) }, 500
-
-        try:
-            delete_from_s3(s3_filename, s3_bucket_name)
-            print("Deleted from S3!")
-        except Exception as e:
-            out = {"message" : "Error deleting from S3!", "error" : str(e) }, 500
-        
-        if out is not None:
-            return out
+        upload = save_file(file)
+        if upload is None:
+            return {'message' : 'Error uploading file!'}, 500
         
         return upload.json(), 200
     
-@upload_ns.route('/getId/<int:upload_id>')
+@upload_ns.route('/getId/<upload_id>')
 class GetRaw(Resource):
     
     def get(self, upload_id):
         user = g.user
         if user is None:
-            return '{"message" : "Error user not logged in!"}', 401
+            return {"message" : "Error user not logged in!"}, 401
         
         upload = Raw.query.filter_by(raw_id=upload_id).first()
         if upload is None:
-            return '{"message" : "Error upload not found!"}', 404
+            return {"message" : "Error upload not found!"}, 404
         
         if upload.user != user:
-            return '{"message" : "Error upload not owned by user!"}', 401
+            return {"message" : "Error upload not owned by user!"}, 401
         
         return upload.json(), 200
     
@@ -116,34 +65,55 @@ class GetRawUser(Resource):
     def get(self):
         user = g.user
         if user is None:
-            return '{"message" : "Error user not logged in!"}', 401
+            return {"message" : "Error user not logged in!"}, 401
         
         user_id = user.user_id
         uploads = Raw.query.filter_by(user_id=user_id).all()
         
         if len(uploads) > 0 and uploads[0].user != g.user:
-            return '{"message" : "Error upload not owned by user!"}', 401
+            return {"message" : "Error upload not owned by user!"}, 401
         
         uploads_data = [upload.json() for upload in uploads]
         return {'uploads': uploads_data}, 200
 
     
 
-@upload_ns.route('/downloadraw/<int:upload_id>')
+@upload_ns.route('/download/<upload_id>')
 class GetRawVid(Resource):
 #download endpoint for raw videos
 #TODO once the video editing is done have a different endpoint for the edited videos if nessecary
     def get(self, upload_id):
         user = g.user
         if user is None:
-            return '{"message" : "Error user not logged in!"}', 401
+            return {"message" : "Error user not logged in!"}, 401
         
         upload = Raw.query.filter_by(raw_id=upload_id).first()
         if upload is None:
-            return '{"message" : "Error upload not found!"}', 404
+            return {"message" : "Error upload not found!"}, 404
         
         if upload.user != user:
-            return '{"message" : "Error upload not owned by user!"}', 401
+            return {"message" : "Error upload not owned by user!"}, 401
         
         return send_file(os.path.join(os.path.dirname(current_app.root_path), upload.filepath), as_attachment=True)
     
+@upload_ns.route('/delete/<upload_id>')
+class DeleteRaw(Resource):
+    def delete(self, upload_id):
+        user = g.user
+        if user is None:
+            return {"message" : "Error user not logged in!"}, 401
+        
+        upload = Raw.query.filter_by(raw_id=upload_id).first()
+        if upload is None:
+            return {"message" : "Error upload not found!"}, 404
+        
+        if upload.user != user:
+            return {"message" : "Error upload not owned by user!"}, 401
+        
+        try:
+            if delete_file(upload):
+                return {"message" : "Success!", "raw" : upload.json()}, 200
+            else:
+                return {"message" : "Success!", "raw" : None}, 200
+        except Exception as e:
+            return {"message" : "Error deleting file!", "error" : e}, 500
