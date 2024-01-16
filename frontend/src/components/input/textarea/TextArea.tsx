@@ -76,9 +76,8 @@ const styles = StyleSheet.create({
     },
     title: {
         color: "#FFF",
-        fontFamily: "Inter",
+        fontFamily: "Inter_600SemiBold",
         fontSize: 15,
-        fontWeight: "600",
         marginLeft: 10,
         marginBottom: 5,
     },

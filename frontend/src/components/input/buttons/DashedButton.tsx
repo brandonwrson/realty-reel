@@ -60,10 +60,9 @@ const styles = StyleSheet.create({
         fontSize: 12,
     },
     label: {
-        fontFamily: "Inter",
+        fontFamily: "Inter_600SemiBold",
         fontSize: 15,
         fontStyle: "normal",
-        fontWeight: "600",
         alignSelf: "center",
     },
     enabledLabel: {
