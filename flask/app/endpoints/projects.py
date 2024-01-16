@@ -57,7 +57,7 @@ class ProjCreate(Resource):
         if error is None and project is not None:
             return make_response({'message' : 'Success!', 
                             'proj_id' : project.proj_id}, 201)
-        return '{"message" : "Error creating project!"}', 500
+        return {"message" : "Error creating project!"}, 500
 
 @proj_ns.route('/update', methods=['PUT'])
 @proj_ns.doc(params={'proj_id' : 'Project ID', 'address1' : 'Address Line 1', 'address2' : 'Address Line 2', 'city' : 'City', 'state' : 'State', 'zip' : 'Zip Code',

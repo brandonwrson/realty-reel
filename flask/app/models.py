@@ -24,20 +24,22 @@ class User(Base, UserMixin):
         self.email = email
 
     def __repr__(self):
-        return json.dumps({'user_id' : self.user_id, 'name' : self.name, 'email' : self.email})
+        return json.dumps(self.json())
     
     def json(self):
         return {'user_id' : self.user_id, 'name' : self.name, 'email' : self.email}
 
 class Raw(Base):
     __tablename__ = 'uploads'
-    raw_id = Column(Integer, primary_key=True)
+    raw_id = Column(String(64), primary_key=True)
     user_id = Column(Integer, ForeignKey('users.user_id'))
-    filepath = Column(String(120), unique=True)
+    directory = Column(String(120))
+    filename = Column(String(120))
     user = relationship('User')
     size = Column(Integer)
     file_type = Column(String(50))
     date_uploaded = Column(DateTime, default=datetime.utcnow)
+    _counter = Column(Integer, default=0)
     _compressed_labels = Column(LargeBinary)
     
     @property
@@ -51,11 +53,34 @@ class Raw(Base):
     def labels(self, value):
         serialized = json.dumps(value)
         self._compressed_labels = zlib.compress(serialized.encode())
+        
+    @property
+    def filepath(self):
+        return f"{self.directory}/{self.filename}"
     
-    def __init__(self, user=None, filepath=None, size=None):
+    @filepath.setter
+    def filepath(self, value):
+        self.directory = '/'.join(value.split('/')[:-1])
+        self.filename = value.split('/')[-1]
+    
+    # Increments counter
+    def add(self):
+        self._counter += 1
+    
+    # Decrements counter and returns true if counter is still greater than 0
+    def remove(self):
+        self._counter -= 1
+        return self._counter > 0
+    
+    def __init__(self, hash = None, user=None, filepath=None, size=None):
+        if hash is None:
+            hash = '0' * 64     
+               
+        self.raw_id = hash
         self.user = user
         self.filepath = filepath
         self.size = size
+        self._counter = 1
         
         file_ext = filepath.split('.')[-1].lower()
         if file_ext in VIDEO_EXT:
@@ -68,13 +93,13 @@ class Raw(Base):
             self.file_type = 'other'
 
     def __repr__(self):
-        return json.dumps({'raw_id' : self.raw_id, 'filepath' : self.filepath, 'user_id' : self.user_id, 'size' : self.size, 'date_uploaded': self.date_uploaded.isoformat()})
+        return json.dumps(self.json())
     
     def json(self):
-        return {'raw_id' : self.raw_id, 'filepath' : self.filepath, 'user_id' : self.user_id, 'size' : self.size, 'date_uploaded': self.date_uploaded.isoformat()}
+        return {'raw_id' : self.raw_id, 'counter' : self._counter, 'filepath' : self.filepath, 'user_id' : self.user_id, 'size' : self.size, 'date_uploaded': self.date_uploaded.isoformat()}
     
     def jsonWithLabels(self):
-        return {'raw_id' : self.raw_id, 'filepath' : self.filepath, 'user_id' : self.user_id, 'size' : self.size, 'date_uploaded': self.date_uploaded.isoformat(), 'labels': self.labels}
+        return {'raw_id' : self.raw_id, 'counter' : self._counter, 'filepath' : self.filepath, 'user_id' : self.user_id, 'size' : self.size, 'date_uploaded': self.date_uploaded.isoformat(), 'labels': self.labels}
  
 class Project(Base):
     __tablename__ = 'projects'
@@ -110,9 +135,7 @@ class Project(Base):
         self.desc = desc
 
     def __repr__(self):
-        return json.dumps({'id' : self.proj_id, 'user' : self.user, 'address1' : self.address1, 'address2' : self.address2, 'city' : self.city,
-                 'state' : self.state, 'zip' : self.zip, 'country' : self.country, 'housetype' : self.housetype, 'numbeds' : self.numbeds,
-                   'numbath' : self.numbath, 'sqrfoot' : self.sqrfoot, 'rent' : self.rent, 'desc' : self.desc})
+        return json.dumps(self.json())
         
     def json(self):
         return {'id' : self.proj_id, 'user' : self.user, 'address1' : self.address1, 'address2' : self.address2, 'city' : self.city,
