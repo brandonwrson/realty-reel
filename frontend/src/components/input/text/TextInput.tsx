@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, TextInput as RNTextInput, StyleSheet } from "react-native";
+import { View, Text, TextInput as RNTextInput, StyleSheet, Platform } from "react-native";
 
 interface TextInputProps {
     title: string;
@@ -103,10 +103,13 @@ const styles = StyleSheet.create({
         fontSize: 15,
         color: "#FFF",
         paddingVertical: 10,
-        outlineStyle: "none",
-        outlineWidth: 0,
         flexGrow: 1,
         width: "85%",
+        ...Platform.select({
+              web: {
+                outlineStyle: 'none'
+              }
+        }),
     },
     money: {
         fontSize: 15,

@@ -1,5 +1,5 @@
-import React, { useState, useCallback } from "react";
-import { StyleSheet, View, Button, Text } from "react-native";
+import React, { useState } from "react";
+import { StyleSheet, View } from "react-native";
 import HomePage from "./src/components/views/homePage";
 import CreateCampaign from "./src/components/views/createCampaign";
 import {

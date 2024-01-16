@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, View, Text } from "react-native";
-import { useFormik } from "formik";
+import { Formik } from "formik";
 import * as Yup from "yup";
 import TextInput from "../input/text/TextInput";
 import TextArea from "../input/textarea/TextArea";
@@ -38,251 +38,249 @@ const Form: React.FC<FormProps> = ({ onNextPress }) => {
         Features: Yup.string(),
     });
 
-    const formik = useFormik({
-        initialValues: {
-            AddressLn1: "",
-            AddressLn2: "",
-            City: "",
-            State: "",
-            Country: "United States",
-            ZipCode: "",
-            HousingType: "",
-            Beds: "",
-            Baths: "",
-            SquareFootage: "",
-            Rent: "",
-            Features: "",
-        },
-        validationSchema,
-        onSubmit: (values: any) => {
-            console.log(values);
-        },
-    });
-
     return (
         <>
-            <form onSubmit={formik.handleSubmit} style={styles.form}>
-                <Text style={styles.subheader}>
-                    Tell us Abour Your Property:
-                </Text>
-                <View style={styles.container}>
-                    <TextInput
-                        title="Address Line 1"
-                        required
-                        hint="123 Main St"
-                        error={formik.errors.AddressLn1}
-                        touched={formik.touched.AddressLn1}
-                        onChangeText={formik.handleChange("AddressLn1")}
-                    ></TextInput>
-                    <TextInput
-                        title="Address Line 2"
-                        hint="Apt 4b"
-                        error={formik.errors.AddressLn2}
-                        touched={formik.touched.AddressLn2}
-                        onChangeText={formik.handleChange("AddressLn2")}
-                    ></TextInput>
-                    <TextInput
-                        title="City"
-                        required
-                        hint="Sample City"
-                        error={formik.errors.City}
-                        touched={formik.touched.City}
-                        onChangeText={formik.handleChange("City")}
-                    ></TextInput>
-                    <View style={styles.wrapper}>
-                        <View style={styles.halfWrapper}>
-                            <Select
-                                title="State/Province"
-                                required
-                                hint="XX"
-                                items={[
-                                    { label: "AL", value: "AL" },
-                                    { label: "AK", value: "AK" },
-                                    { label: "AZ", value: "AZ" },
-                                    { label: "AR", value: "AR" },
-                                    { label: "CA", value: "CA" },
-                                    { label: "CO", value: "CO" },
-                                    { label: "CT", value: "CT" },
-                                    { label: "DE", value: "DE" },
-                                    { label: "FL", value: "FL" },
-                                    { label: "GA", value: "GA" },
-                                    { label: "HI", value: "HI" },
-                                    { label: "ID", value: "ID" },
-                                    { label: "IL", value: "IL" },
-                                    { label: "IN", value: "IN" },
-                                    { label: "IA", value: "IA" },
-                                    { label: "KS", value: "KS" },
-                                    { label: "KY", value: "KY" },
-                                    { label: "LA", value: "LA" },
-                                    { label: "ME", value: "ME" },
-                                    { label: "MD", value: "MD" },
-                                    { label: "MA", value: "MA" },
-                                    { label: "MI", value: "MI" },
-                                    { label: "MN", value: "MN" },
-                                    { label: "MS", value: "MS" },
-                                    { label: "MO", value: "MO" },
-                                    { label: "MT", value: "MT" },
-                                    { label: "NE", value: "NE" },
-                                    { label: "NV", value: "NV" },
-                                    { label: "NH", value: "NH" },
-                                    { label: "NJ", value: "NJ" },
-                                    { label: "NM", value: "NM" },
-                                    { label: "NY", value: "NY" },
-                                    { label: "NC", value: "NC" },
-                                    { label: "ND", value: "ND" },
-                                    { label: "OH", value: "OH" },
-                                    { label: "OK", value: "OK" },
-                                    { label: "OR", value: "OR" },
-                                    { label: "PA", value: "PA" },
-                                    { label: "RI", value: "RI" },
-                                    { label: "SC", value: "SC" },
-                                    { label: "SD", value: "SD" },
-                                    { label: "TN", value: "TN" },
-                                    { label: "TX", value: "TX" },
-                                    { label: "UT", value: "UT" },
-                                    { label: "VT", value: "VT" },
-                                    { label: "VA", value: "VA" },
-                                    { label: "WA", value: "WA" },
-                                    { label: "WV", value: "WV" },
-                                    { label: "WI", value: "WI" },
-                                    { label: "WY", value: "WY" },
-                                ]}
-                                error={formik.errors.State}
-                                touched={formik.touched.State}
-                                onValueChange={(value) =>
-                                    formik.setFieldValue("State", value)
-                                }
-                            ></Select>
-                        </View>
-                        <View style={styles.halfWrapper}>
-                            <TextInput
-                                title="Zip/Postal Code"
-                                required
-                                hint="12345"
-                                error={formik.errors.ZipCode}
-                                touched={formik.touched.ZipCode}
-                                onChangeText={formik.handleChange("ZipCode")}
-                            ></TextInput>
-                        </View>
-                    </View>
-                    <Select
-                        title="Country"
-                        required
-                        hint="Sample Country"
-                        items={[
-                            { label: "United States", value: "United States" },
-                        ]}
-                        error={formik.errors.Country}
-                        touched={formik.touched.Country}
-                        onValueChange={(value) =>
-                            formik.setFieldValue("Country", value)
-                        }
-                    ></Select>
-                    <Select
-                        title="Housing Type"
-                        required
-                        hint="Apartment"
-                        items={[
-                            { label: "Apartment", value: "Apartment" },
-                            { label: "House", value: "House" },
-                        ]}
-                        error={formik.errors.HousingType}
-                        touched={formik.touched.HousingType}
-                        onValueChange={(value) =>
-                            formik.setFieldValue("HousingType", value)
-                        }
-                    ></Select>
-                    <View style={styles.wrapper}>
-                        <View style={styles.halfWrapper}>
+            <Text style={styles.subheader}>
+                Tell us Abour Your Property:
+            </Text>
+            <Formik
+                initialValues={{
+                    AddressLn1: "",
+                    AddressLn2: "",
+                    City: "",
+                    State: "",
+                    Country: "United States",
+                    ZipCode: "",
+                    HousingType: "",
+                    Beds: "",
+                    Baths: "",
+                    SquareFootage: "",
+                    Rent: "",
+                    Features: "",
+                }}
+                validationSchema={validationSchema}
+                onSubmit={(values: any) => {
+                    console.log(values);
+                    onNextPress();
+                }}
+            >
+                {(formik) => (
+                    <View style={styles.container}>
+                        <TextInput
+                            title="Address Line 1"
+                            required
+                            hint="123 Main St"
+                            error={formik.errors.AddressLn1}
+                            touched={formik.touched.AddressLn1}
+                            onChangeText={formik.handleChange("AddressLn1")}
+                        ></TextInput>
+                        <TextInput
+                            title="Address Line 2"
+                            hint="Apt 4b"
+                            error={formik.errors.AddressLn2}
+                            touched={formik.touched.AddressLn2}
+                            onChangeText={formik.handleChange("AddressLn2")}
+                        ></TextInput>
+                        <TextInput
+                            title="City"
+                            required
+                            hint="Sample City"
+                            error={formik.errors.City}
+                            touched={formik.touched.City}
+                            onChangeText={formik.handleChange("City")}
+                        ></TextInput>
+                        <View style={styles.wrapper}>
                             <View style={styles.halfWrapper}>
                                 <Select
-                                    title="Beds"
+                                    title="State/Province"
                                     required
-                                    hint="0"
+                                    hint="XX"
                                     items={[
-                                        { label: "1", value: "1" },
-                                        { label: "2", value: "2" },
-                                        { label: "3", value: "3" },
-                                        { label: "4", value: "4" },
-                                        { label: "5", value: "5" },
-                                        { label: "6", value: "6" },
-                                        { label: "7", value: "7" },
+                                        { label: "AL", value: "AL" },
+                                        { label: "AK", value: "AK" },
+                                        { label: "AZ", value: "AZ" },
+                                        { label: "AR", value: "AR" },
+                                        { label: "CA", value: "CA" },
+                                        { label: "CO", value: "CO" },
+                                        { label: "CT", value: "CT" },
+                                        { label: "DE", value: "DE" },
+                                        { label: "FL", value: "FL" },
+                                        { label: "GA", value: "GA" },
+                                        { label: "HI", value: "HI" },
+                                        { label: "ID", value: "ID" },
+                                        { label: "IL", value: "IL" },
+                                        { label: "IN", value: "IN" },
+                                        { label: "IA", value: "IA" },
+                                        { label: "KS", value: "KS" },
+                                        { label: "KY", value: "KY" },
+                                        { label: "LA", value: "LA" },
+                                        { label: "ME", value: "ME" },
+                                        { label: "MD", value: "MD" },
+                                        { label: "MA", value: "MA" },
+                                        { label: "MI", value: "MI" },
+                                        { label: "MN", value: "MN" },
+                                        { label: "MS", value: "MS" },
+                                        { label: "MO", value: "MO" },
+                                        { label: "MT", value: "MT" },
+                                        { label: "NE", value: "NE" },
+                                        { label: "NV", value: "NV" },
+                                        { label: "NH", value: "NH" },
+                                        { label: "NJ", value: "NJ" },
+                                        { label: "NM", value: "NM" },
+                                        { label: "NY", value: "NY" },
+                                        { label: "NC", value: "NC" },
+                                        { label: "ND", value: "ND" },
+                                        { label: "OH", value: "OH" },
+                                        { label: "OK", value: "OK" },
+                                        { label: "OR", value: "OR" },
+                                        { label: "PA", value: "PA" },
+                                        { label: "RI", value: "RI" },
+                                        { label: "SC", value: "SC" },
+                                        { label: "SD", value: "SD" },
+                                        { label: "TN", value: "TN" },
+                                        { label: "TX", value: "TX" },
+                                        { label: "UT", value: "UT" },
+                                        { label: "VT", value: "VT" },
+                                        { label: "VA", value: "VA" },
+                                        { label: "WA", value: "WA" },
+                                        { label: "WV", value: "WV" },
+                                        { label: "WI", value: "WI" },
+                                        { label: "WY", value: "WY" },
                                     ]}
-                                    error={formik.errors.Beds}
-                                    touched={formik.touched.Beds}
+                                    error={formik.errors.State}
+                                    touched={formik.touched.State}
                                     onValueChange={(value) =>
-                                        formik.setFieldValue("Beds", value)
+                                        formik.setFieldValue("State", value)
                                     }
                                 ></Select>
                             </View>
                             <View style={styles.halfWrapper}>
-                                <Select
-                                    title="Baths"
+                                <TextInput
+                                    title="Zip/Postal Code"
                                     required
-                                    hint="0"
-                                    items={[
-                                        { label: "1", value: "1" },
-                                        { label: "2", value: "2" },
-                                        { label: "3", value: "3" },
-                                        { label: "4", value: "4" },
-                                        { label: "5", value: "5" },
-                                        { label: "6", value: "6" },
-                                        { label: "7", value: "7" },
-                                    ]}
-                                    error={formik.errors.Baths}
-                                    touched={formik.touched.Baths}
-                                    onValueChange={(value) =>
-                                        formik.setFieldValue("Baths", value)
-                                    }
-                                ></Select>
+                                    hint="12345"
+                                    error={formik.errors.ZipCode}
+                                    touched={formik.touched.ZipCode}
+                                    onChangeText={formik.handleChange("ZipCode")}
+                                ></TextInput>
                             </View>
                         </View>
-                        <View style={styles.halfWrapper}>
-                            <TextInput
-                                title="Square Footage"
-                                required
-                                unit="SqFt"
-                                hint="1500"
-                                error={formik.errors.SquareFootage}
-                                touched={formik.touched.SquareFootage}
-                                onChangeText={formik.handleChange(
-                                    "SquareFootage"
-                                )}
-                            ></TextInput>
+                        <Select
+                            title="Country"
+                            required
+                            hint="Sample Country"
+                            items={[
+                                { label: "United States", value: "United States" },
+                            ]}
+                            error={formik.errors.Country}
+                            touched={formik.touched.Country}
+                            onValueChange={(value) =>
+                                formik.setFieldValue("Country", value)
+                            }
+                        ></Select>
+                        <Select
+                            title="Housing Type"
+                            required
+                            hint="Apartment"
+                            items={[
+                                { label: "Apartment", value: "Apartment" },
+                                { label: "House", value: "House" },
+                            ]}
+                            error={formik.errors.HousingType}
+                            touched={formik.touched.HousingType}
+                            onValueChange={(value) =>
+                                formik.setFieldValue("HousingType", value)
+                            }
+                        ></Select>
+                        <View style={styles.wrapper}>
+                            <View style={styles.halfWrapper}>
+                                <View style={styles.halfWrapper}>
+                                    <Select
+                                        title="Beds"
+                                        required
+                                        hint="0"
+                                        items={[
+                                            { label: "1", value: "1" },
+                                            { label: "2", value: "2" },
+                                            { label: "3", value: "3" },
+                                            { label: "4", value: "4" },
+                                            { label: "5", value: "5" },
+                                            { label: "6", value: "6" },
+                                            { label: "7", value: "7" },
+                                        ]}
+                                        error={formik.errors.Beds}
+                                        touched={formik.touched.Beds}
+                                        onValueChange={(value) =>
+                                            formik.setFieldValue("Beds", value)
+                                        }
+                                    ></Select>
+                                </View>
+                                <View style={styles.halfWrapper}>
+                                    <Select
+                                        title="Baths"
+                                        required
+                                        hint="0"
+                                        items={[
+                                            { label: "1", value: "1" },
+                                            { label: "2", value: "2" },
+                                            { label: "3", value: "3" },
+                                            { label: "4", value: "4" },
+                                            { label: "5", value: "5" },
+                                            { label: "6", value: "6" },
+                                            { label: "7", value: "7" },
+                                        ]}
+                                        error={formik.errors.Baths}
+                                        touched={formik.touched.Baths}
+                                        onValueChange={(value) =>
+                                            formik.setFieldValue("Baths", value)
+                                        }
+                                    ></Select>
+                                </View>
+                            </View>
+                            <View style={styles.halfWrapper}>
+                                <TextInput
+                                    title="Square Footage"
+                                    required
+                                    unit="SqFt"
+                                    hint="1500"
+                                    error={formik.errors.SquareFootage}
+                                    touched={formik.touched.SquareFootage}
+                                    onChangeText={formik.handleChange(
+                                        "SquareFootage"
+                                    )}
+                                ></TextInput>
+                            </View>
                         </View>
+                        <TextInput
+                            title="Monthly Rent"
+                            required
+                            money
+                            hint="0.00"
+                            error={formik.errors.Rent}
+                            touched={formik.touched.Rent}
+                            onChangeText={formik.handleChange("Rent")}
+                        ></TextInput>
+                        <TextArea
+                            title="Features"
+                            hint="Add information about your property here..."
+                            error={formik.errors.Features}
+                            touched={formik.touched.Features}
+                            onChangeText={formik.handleChange("Features")}
+                        ></TextArea>
+                        <Button
+                            enabled={formik.isValid ? true : false}
+                            size="big"
+                            label="Next (2/3)"
+                            onPress={formik.handleSubmit}
+                        ></Button>
                     </View>
-                    <TextInput
-                        title="Monthly Rent"
-                        required
-                        money
-                        hint="0.00"
-                        error={formik.errors.Rent}
-                        touched={formik.touched.Rent}
-                        onChangeText={formik.handleChange("Rent")}
-                    ></TextInput>
-                    <TextArea
-                        title="Features"
-                        hint="Add information about your property here..."
-                        error={formik.errors.Features}
-                        touched={formik.touched.Features}
-                        onChangeText={formik.handleChange("Features")}
-                    ></TextArea>
-                    <Button
-                        enabled={formik.isValid ? true : false}
-                        size="big"
-                        label="Next (2/3)"
-                        onPress={(formik.handleSubmit, onNextPress)}
-                    ></Button>
-                </View>
-            </form>
+                )}
+            </Formik>
         </>
     );
 };
 
 const styles = StyleSheet.create({
-    form: {
-        width: "90%",
-    },
     subheader: {
         color: "#FFF",
         fontFamily: "Inter_700Bold",
@@ -293,6 +291,7 @@ const styles = StyleSheet.create({
         flexDirection: "column",
         gap: 10,
         marginTop: 10,
+        width: "90%",
     },
     wrapper: {
         width: "100%",
@@ -302,7 +301,7 @@ const styles = StyleSheet.create({
     halfWrapper: {
         flexDirection: "row",
         gap: 20,
-        width: "calc(50% - 10px)", // for 2 items in a row
+        flex: 1, // Set flex to 1 to take up half of the available space
     },
 });
 
