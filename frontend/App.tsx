@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { StyleSheet, View, Button } from "react-native";
 import HomePage from "./src/components/views/homePage";
 import CreateCampaign from "./src/components/views/createCampaign";
+import LoginPage from "./src/components/views/loginPage";
 
 const exampleProjects: any = [
     // {
@@ -22,14 +23,15 @@ export default function App() {
 
     return (
         <View style={styles.container}>
-            {currentStep === 1 && (
+            {/* {currentStep === 1 && (
                 <HomePage
                     firstName="Jacob"
                     projects={exampleProjects}
                     onNewCampaignPress={goToCreateCampaign}
                 />
             )}
-            {currentStep === 2 && <CreateCampaign />}
+            {currentStep === 2 && <CreateCampaign />} */}
+            <LoginPage />
         </View>
     );
 }
@@ -38,7 +40,6 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: "#1E2430",
-        alignItems: "center",
         justifyContent: "center",
     },
     navigationContainer: {
