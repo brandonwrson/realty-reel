@@ -148,4 +148,8 @@ class Logout(Resource):
         session.clear()
         logout_user()
         return {'message' : 'Logged out'}
+    
+
+
+    
 
