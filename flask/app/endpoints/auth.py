@@ -11,7 +11,7 @@ from flask import (
     g, session, request
 )
 
-from app.db import db_session
+from app.extensions.db import db_session
 from app.models import User
 
 #Ouath2 set up based on https://blog.miguelgrinberg.com/post/oauth-authentication-with-flask-in-2023

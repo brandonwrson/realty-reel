@@ -7,10 +7,9 @@ from flask import (
 
 from werkzeug.utils import secure_filename
 
-from app.db import db_session
+from app.extensions.db import db_session
 from app.models import Raw
-from app.helpers.aws_helpers import upload_to_s3, delete_from_s3
-from app.controllers.rekognition_controller import trigger_rekognition, get_rekognition_labels
+from app.extensions.celery import set_labels_task
 
 def hash_file(file, user_id):
     sha256_hash = hashlib.sha256()
@@ -31,6 +30,10 @@ def save_file(file):
     if existing_raw is not None:
         existing_raw.add()
         db_session.commit()
+        
+        if existing_raw.label_status == 'FAILED':
+            set_labels_task.delay(hash)
+        
         return existing_raw
     
     local_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], str(user.user_id))
@@ -50,47 +53,13 @@ def save_file(file):
     file.save(local_path)
     
     new_raw = Raw(user=g.user, hash=hash, filepath=local_path, size=os.path.getsize(local_path))
-    
-    new_raw = set_labels(new_raw)
-    
-    if new_raw is not None:
-        db_session.add(new_raw)
-        db_session.commit()
-    else:
-        if os.path.exists(local_path):
-            os.remove(local_path)
-        return None
-        
+    db_session.add(new_raw)
+    db_session.commit()
+
+    set_labels_task.delay(hash)
+
     return new_raw
-
-def set_labels(upload):
-    local_path = upload.filepath
-    new_name = upload.filename
-    print(f'local_path: {local_path}, new_name: {new_name}.')
-    
-    print("Uploading to S3...")
-    s3_bucket_name = 'rekognition-test2'
-    s3_filename = upload_to_s3(local_path, new_name, s3_bucket_name)
-    print(f"s3_filename: {s3_filename}")
-
-    print("Starting Rekognition...")
-    job_id = trigger_rekognition(s3_bucket_name, s3_filename)
-    print(f"job_id: {job_id}")
-    
-    label_data = get_rekognition_labels(job_id)
-    if 'Labels' not in label_data:
-        return None
-    
-    print("Rekognition complete!")
-    upload.labels = label_data['Labels']
-    
-    print("Set tags in database!")
-    
-    delete_from_s3(s3_filename, s3_bucket_name)
-    print("Deleted from S3!")
-    
-    return upload
-        
+            
 '''
 Returns True if file still exists (counter > 0). 
 False if file was deleted (counter == 0)

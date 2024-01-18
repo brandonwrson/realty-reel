@@ -27,5 +27,12 @@ def getAllConfig(app):
             'scopes': ['https://www.googleapis.com/auth/userinfo.email'],
         },
     }
+    
+    app.config['CELERY']= {
+        
+        'broker_url': 'redis://localhost',
+        'result_backend': 'redis://localhost',
+        'task_ignore_result': True,
+    }
 
 

@@ -6,7 +6,7 @@ from flask import (
 from werkzeug.datastructures import FileStorage
 
 from app.namespaces import exec_ns
-from app.db import db_session
+from app.extensions.db import db_session
 from app.models import Raw
 from app.helpers.extensions import VIDEO_EXT, IMAGE_EXT, GIF_EXT
 from app.controllers.moviepy_controller import edit_video

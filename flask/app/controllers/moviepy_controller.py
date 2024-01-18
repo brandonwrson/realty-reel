@@ -1,9 +1,7 @@
-import boto3
 import time
 from flask import current_app
 import os
 from flask import Flask
-import json
 from moviepy.editor import *
 
 
@@ -12,6 +10,14 @@ from flask import (
 )
 
 def edit_video(upload, tags):
+    
+    # Wait for rekognition to finish
+    while upload.label_status == "PROCESSING":
+        time.sleep(1)
+    
+    if upload.label_status == "FAILED":
+        return None
+    
     clips = parseJSON(upload.labels, tags)
     out_path = videoEdit(clips, upload.filepath)
     return out_path

@@ -5,7 +5,7 @@ from datetime import datetime
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Float, LargeBinary
 from sqlalchemy.orm import relationship
 from flask_login import UserMixin
-from app.db import Base
+from app.extensions.db import Base
 from app.helpers.extensions import VIDEO_EXT, IMAGE_EXT, GIF_EXT
 
 #id is not user_id for the sake of flask-login
@@ -39,7 +39,8 @@ class Raw(Base):
     size = Column(Integer)
     file_type = Column(String(50))
     date_uploaded = Column(DateTime, default=datetime.utcnow)
-    _counter = Column(Integer, default=0)
+    _valid_labels = Column(Integer, default=0)
+    _counter = Column(Integer, default=1)
     _compressed_labels = Column(LargeBinary)
     
     @property
@@ -62,6 +63,22 @@ class Raw(Base):
     def filepath(self, value):
         self.directory = '/'.join(value.split('/')[:-1])
         self.filename = value.split('/')[-1]
+        
+    # Functions for keeping track of label status  
+    def set_valid(self):
+        self._valid_labels = 1
+        
+    def set_failed(self):
+        self._valid_labels = 2
+
+    @property
+    def label_status(self):
+        if self._valid_labels == 0:
+            return 'PENDING'
+        elif self._valid_labels == 1:
+            return 'VALID'
+        else:
+            return 'FAILED'
     
     # Increments counter
     def add(self):
@@ -80,7 +97,6 @@ class Raw(Base):
         self.user = user
         self.filepath = filepath
         self.size = size
-        self._counter = 1
         
         file_ext = filepath.split('.')[-1].lower()
         if file_ext in VIDEO_EXT:
