@@ -42,6 +42,7 @@ const TagSelection: React.FC<TagSelectionProps> = ({ onNextPress }) => {
         validationSchema,
         onSubmit: (values: any) => {
             console.log(values);
+            onNextPress();
         },
     });
 
@@ -58,22 +59,18 @@ const TagSelection: React.FC<TagSelectionProps> = ({ onNextPress }) => {
 
     return (
         <>
-            <form onSubmit={formik.handleSubmit} style={styles.form}>
-                <View style={styles.container}>
-                    <Text style={styles.subheader}>
-                        What Do You Want Your Video To Highlight?
-                    </Text>
-                    {availableTags.map((tag) => (
-                        <Chip
-                            key={tag.label}
-                            label={tag.label}
-                            selected={formik.values.selectedTags.includes(
-                                tag.label
-                            )}
-                            onPress={() => handleChipToggle(tag.label)}
-                        />
-                    ))}
-                </View>
+            <Text style={styles.subheader}>
+                What Do You Want Your Video To Highlight?
+            </Text>
+            <View style={styles.container}>
+                {availableTags.map((tag) => (
+                    <Chip
+                        key={tag.label}
+                        label={tag.label}
+                        selected={formik.values.selectedTags.includes(tag.label)}
+                        onPress={() => handleChipToggle(tag.label)}
+                    />
+                ))}
                 <Text style={styles.rowText}>
                     {formik.values.selectedTags.length} / 3 Selected
                 </Text>
@@ -84,13 +81,13 @@ const TagSelection: React.FC<TagSelectionProps> = ({ onNextPress }) => {
                 ) : null}
                 <View style={styles.button}>
                     <Button
-                        enabled={formik.isValid ? true : false}
+                        enabled={formik.isValid}
                         label="Next (3/3)"
                         size="small"
-                        onPress={(formik.handleSubmit, onNextPress)}
+                        onPress={formik.handleSubmit}
                     ></Button>
                 </View>
-            </form>
+            </View>
         </>
     );
 };

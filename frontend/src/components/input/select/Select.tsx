@@ -28,27 +28,6 @@ const Select: React.FC<SelectProps> = ({
     onValueChange,
 }) => {
 
-    const pickerStyle = {
-        inputIOS: {
-            color: 'white',
-            padding: 10
-        },
-        inputAndroid: {
-            color: 'white',
-        },
-        placeholderColor: 'white',
-        inputWeb: {
-            flex: 1,
-            fontSize: 15,
-            padding: 10,
-            backgroundColor: "rgba(0, 0, 0, 0)",
-            border: "none",
-            color: "#FFF",
-            outlineStyle: "none",
-            outlineWidth: 0,
-        },
-    };
-
     return (
         <View style={styles.container}>
             <Text style={styles.title}>
@@ -68,7 +47,9 @@ const Select: React.FC<SelectProps> = ({
                 <RNPickerSelect
                     onValueChange={(value) => onValueChange(value)}
                     items={items}
-                    style={pickerStyle}  
+                    style={pickerStyle} 
+                    // placeholder={{label: "Select one", value: null}}
+                    placeholder={{ label: hint || " ", value: null }} 
                 />
             </View>
             {error && touched && <Text style={styles.errorText}>{error}</Text>}
@@ -124,6 +105,32 @@ const styles = StyleSheet.create({
         marginTop: 2,
         fontSize: 12,
         marginHorizontal: 10,
+    },
+});
+
+const pickerStyle = StyleSheet.create({
+    inputIOS: {
+        color: 'white',
+        padding: 10
+    },
+    inputAndroid: {
+        color: 'white',
+    },
+    inputWeb: {
+        flex: 1,
+        fontSize: 15,
+        padding: 10,
+        backgroundColor: "rgba(0, 0, 0, 0)",
+        border: "none",
+        color: "#FFF",
+        outlineStyle: "none",
+        outlineWidth: 0,
+    },
+    placeholder: {
+        color: "#696969"
+    },
+    viewContainer: {
+        flex: 1
     },
 });
 

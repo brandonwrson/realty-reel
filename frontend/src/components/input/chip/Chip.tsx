@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
         fontFamily: "Inter_600SemiBold",
         fontSize: 12,
         fontStyle: "normal",
-        backgroundColor: "white !important",
+        backgroundColor: "white",
         borderColor: "white",
     },
     unselectedChip: {
