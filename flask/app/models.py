@@ -5,7 +5,7 @@ from datetime import datetime
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Float, LargeBinary
 from sqlalchemy.orm import relationship
 from flask_login import UserMixin
-from app.db import Base
+from app.ext.db import Base
 from app.helpers.extensions import VIDEO_EXT, IMAGE_EXT, GIF_EXT
 
 #id is not user_id for the sake of flask-login

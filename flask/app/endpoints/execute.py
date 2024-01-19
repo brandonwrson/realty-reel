@@ -6,7 +6,7 @@ from flask import (
 from werkzeug.datastructures import FileStorage
 
 from app.namespaces import exec_ns
-from app.db import db_session
+from app.ext.db import db_session
 from app.models import Raw
 from app.helpers.extensions import VIDEO_EXT, IMAGE_EXT, GIF_EXT
 from app.controllers.moviepy_controller import edit_video
@@ -53,14 +53,20 @@ class ExecuteAll(Resource):
         full_out_path = os.path.join(os.path.dirname(current_app.root_path), out_path)
         return send_file(full_out_path, as_attachment=True)
     
-@exec_ns.route('/<raw_id>')
+edit_parser = exec_ns.parser()
+edit_parser.add_argument('raw_id', type=str, required=True, help='Raw video id to be edited')
+edit_parser.add_argument('tags', type=str, required=True, help='Tags to be added to the video')
+@exec_ns.route('/edit/')
 class EditVideo(Resource):
     
-    def get(self, raw_id):
+    @exec_ns.expect(edit_parser)
+    def get(self):
         user = g.user
         if user is None:
             return {"message" : "Error user not logged in!"}, 401
         
+        args = edit_parser.parse_args()
+        raw_id = args['raw_id']
         upload = Raw.query.filter_by(raw_id=raw_id).first()
         if upload is None:
             return {"message" : "Error upload not found!"}, 404
@@ -69,7 +75,8 @@ class EditVideo(Resource):
             return {"message" : "Error upload not owned by user!"}, 401
         
         print("Editing video...")
-        out_path = edit_video(upload)
+        tags = args['tags'].split(',')
+        out_path = edit_video(upload, tags)
         
         print("Sending edited video...")
         
