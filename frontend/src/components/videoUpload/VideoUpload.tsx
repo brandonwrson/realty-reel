@@ -19,6 +19,8 @@ const VideoUpload: React.FC = () => {
                 base64: true,
             });
 
+            console.log(result);
+
             if (!result.canceled) {
                 const video = await fetchVideoFromUri(result.assets[0].uri);
                 await uploadVideo(video);
@@ -36,14 +38,18 @@ const VideoUpload: React.FC = () => {
     };
 
     const uploadVideo = async (fileData: Blob) => {
+        // Use this if running on same machine
         const apiUrl = "http://127.0.0.1:5000/api/execute/"; //CHANGE THIS IF YOU EXPERIENCE A CORS ERROR
+
+        // Use ngrok to expose the localhost server if running on different machine
+        //const apiUrl = "https://3f59-104-172-44-240.ngrok-free.app/api/execute/";
+        
         setUploading(true);
         setUploadError(false);
 
         try {
-            const fileType = fileData.type.split("/")[1];
-            const file = new File([fileData], `video.${fileType}`, {
-                type: `video/${fileType}`,
+            const file = new File([fileData], "video.mp4", {
+                type: "video/mp4",
             });
             const formData = new FormData();
             formData.append("file", file);

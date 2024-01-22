@@ -48,8 +48,7 @@ const Select: React.FC<SelectProps> = ({
                     onValueChange={(value) => onValueChange(value)}
                     items={items}
                     style={pickerStyle} 
-                    // placeholder={{label: "Select one", value: null}}
-                    placeholder={{ label: hint || " ", value: null }} 
+                    placeholder={{label: "Select one", value: ""}}
                 />
             </View>
             {error && touched && <Text style={styles.errorText}>{error}</Text>}
@@ -120,17 +119,18 @@ const pickerStyle = StyleSheet.create({
         flex: 1,
         fontSize: 15,
         padding: 10,
-        backgroundColor: "rgba(0, 0, 0, 0)",
+        backgroundColor: "#12161D",
         border: "none",
         color: "#FFF",
         outlineStyle: "none",
         outlineWidth: 0,
+        borderRadius: 10,
     },
     placeholder: {
         color: "#696969"
     },
     viewContainer: {
-        flex: 1
+        flex: 1,
     },
 });
 
