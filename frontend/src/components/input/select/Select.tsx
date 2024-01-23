@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { Picker } from "@react-native-picker/picker";
+import RNPickerSelect from "react-native-picker-select";
 
 interface SelectProps {
     title: string;
@@ -27,6 +27,7 @@ const Select: React.FC<SelectProps> = ({
     items,
     onValueChange,
 }) => {
+
     return (
         <View style={styles.container}>
             <Text style={styles.title}>
@@ -43,23 +44,12 @@ const Select: React.FC<SelectProps> = ({
                 )}
             </Text>
             <View style={styles.inputContainer}>
-                <Picker
-                    style={[
-                        styles.input,
-                        error && touched ? styles.inputError : null,
-                    ]}
-                    selectedValue={defaultValue}
-                    placeholder={hint}
+                <RNPickerSelect
                     onValueChange={(value) => onValueChange(value)}
-                >
-                    {items.map((item) => (
-                        <Picker.Item
-                            key={item.value}
-                            label={item.label}
-                            value={item.value}
-                        />
-                    ))}
-                </Picker>
+                    items={items}
+                    style={pickerStyle} 
+                    placeholder={{label: "Select one", value: ""}}
+                />
             </View>
             {error && touched && <Text style={styles.errorText}>{error}</Text>}
         </View>
@@ -101,6 +91,7 @@ const styles = StyleSheet.create({
         color: "#FFF",
         outlineStyle: "none",
         outlineWidth: 0,
+        minHeight: 30
     },
     inputError: {
         borderColor: "red",
@@ -113,6 +104,33 @@ const styles = StyleSheet.create({
         marginTop: 2,
         fontSize: 12,
         marginHorizontal: 10,
+    },
+});
+
+const pickerStyle = StyleSheet.create({
+    inputIOS: {
+        color: 'white',
+        padding: 10
+    },
+    inputAndroid: {
+        color: 'white',
+    },
+    inputWeb: {
+        flex: 1,
+        fontSize: 15,
+        padding: 10,
+        backgroundColor: "#12161D",
+        border: "none",
+        color: "#FFF",
+        outlineStyle: "none",
+        outlineWidth: 0,
+        borderRadius: 10,
+    },
+    placeholder: {
+        color: "#696969"
+    },
+    viewContainer: {
+        flex: 1,
     },
 });
 

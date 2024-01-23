@@ -21,7 +21,7 @@ const TakeVideo = ({ onNextPress }: TagSelectionProps) => {
                     }}
                 ></Button>
             </View> */}
-            <View>
+            <View style={styles.container}>
                 <VideoUpload></VideoUpload>
             </View>
         </>
@@ -33,9 +33,14 @@ const styles = StyleSheet.create({
         color: "#FFF",
         fontFamily: "Inter_700Bold",
         fontSize: 20,
-        marginBottom: 20,
-        alignSelf: "center",
     },
+    container: {
+        flexDirection: "row",
+        flexWrap: "wrap",
+        gap: 10,
+        marginBottom: 10,
+        marginHorizontal: 10,
+    }
 });
 
 export default TakeVideo;
