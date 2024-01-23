@@ -73,7 +73,7 @@ export default function App() {
         Inter_800ExtraBold,
         Inter_900Black,
     });
-    
+
     if (!fontsLoaded) {
         return null;
     }
