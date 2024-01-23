@@ -7,7 +7,7 @@ from flask import (
     g, session, make_response, request
 )
 
-from app.db import db_session
+from app.ext.db import db_session
 from app.models import Project
 from app.endpoints.auth import load_logged_in_user
 
