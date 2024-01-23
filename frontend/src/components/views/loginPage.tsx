@@ -12,7 +12,11 @@ import { signin } from "../../utils/api/auth";
 
 const LoginBackground = require("../../../assets/LoginBackground.png");
 
-const LoginPage = ({ toggleLoggedIn }) => {
+interface LoginPageProps {
+    toggleLoggedIn: () => void;
+}
+
+const LoginPage: React.FC<LoginPageProps> = ({ toggleLoggedIn }) => {
     return (
         <View style={styles.container}>
             <ImageBackground
