@@ -8,10 +8,11 @@ import {
 } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import LinearGradient from "react-native-linear-gradient";
+import { signin } from "../../utils/api/auth";
 
 const LoginBackground = require("../../../assets/LoginBackground.png");
 
-const LoginPage = () => {
+const LoginPage = ({ toggleLoggedIn }) => {
     return (
         <View style={styles.container}>
             <ImageBackground
@@ -44,7 +45,13 @@ const LoginPage = () => {
                         minutes.
                     </Text>
                 </View>
-                <TouchableOpacity style={styles.loginButton}>
+                <TouchableOpacity
+                    style={styles.loginButton}
+                    onPress={() => {
+                        signin("FIXME");
+                        toggleLoggedIn();
+                    }}
+                >
                     <Text style={styles.loginButtonText}>Log In</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.signupButton}>
@@ -58,6 +65,7 @@ const LoginPage = () => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
+        height: "100%", //How do i make this 100% of the view height?
     },
     backgroundImage: {
         flex: 1,
