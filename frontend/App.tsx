@@ -1,7 +1,10 @@
-import React, { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import React, { useState, useRef } from "react";
+import { StyleSheet, View, Animated, Dimensions, Text } from "react-native";
 import HomePage from "./src/components/views/homePage";
 import CreateCampaign from "./src/components/views/createCampaign";
+import LoginPage from "./src/components/views/loginPage";
+
+const screenHeight = Dimensions.get("window").height; // Get the screen height
 import {
     useFonts,
     Inter_100Thin,
@@ -13,7 +16,7 @@ import {
     Inter_700Bold,
     Inter_800ExtraBold,
     Inter_900Black,
-} from '@expo-google-fonts/inter';
+} from "@expo-google-fonts/inter";
 
 const exampleProjects: any = [
     // {
@@ -27,9 +30,36 @@ const exampleProjects: any = [
 
 export default function App() {
     const [currentStep, setCurrentStep] = useState(1);
+    const [loggedIn, setLoggedIn] = useState(false);
+
+    // Refs for animated values
+    const loginOffset = useRef(new Animated.Value(0)).current;
+    const homeOffset = useRef(new Animated.Value(screenHeight)).current; // Start off-screen
 
     const goToCreateCampaign = () => {
         setCurrentStep(2);
+    };
+
+    const toggleLoggedIn = () => {
+        // Determine the direction of the animation based on the logged-in state
+        const loginToValue = loggedIn ? 0 : -screenHeight;
+        const homeToValue = loggedIn ? screenHeight : 0;
+
+        // Start the slide animation for both login and home
+        Animated.parallel([
+            Animated.timing(loginOffset, {
+                toValue: loginToValue,
+                duration: 500,
+                useNativeDriver: true,
+            }),
+            Animated.timing(homeOffset, {
+                toValue: homeToValue,
+                duration: 500,
+                useNativeDriver: true,
+            }),
+        ]).start();
+
+        setLoggedIn(!loggedIn);
     };
 
     const [fontsLoaded] = useFonts({
@@ -43,21 +73,36 @@ export default function App() {
         Inter_800ExtraBold,
         Inter_900Black,
     });
-    
+
     if (!fontsLoaded) {
         return null;
     }
 
     return (
         <View style={styles.container}>
-            {currentStep === 1 && (
-                <HomePage
-                    firstName="Jacob"
-                    projects={exampleProjects}
-                    onNewCampaignPress={goToCreateCampaign}
-                />
-            )}
-            {currentStep === 2 && <CreateCampaign />}
+            <Animated.View
+                style={[
+                    styles.pageContainer,
+                    { transform: [{ translateY: loginOffset }] },
+                ]}
+            >
+                <LoginPage toggleLoggedIn={toggleLoggedIn} />
+            </Animated.View>
+            <Animated.View
+                style={[
+                    styles.pageContainer,
+                    { transform: [{ translateY: homeOffset }] },
+                ]}
+            >
+                {currentStep === 1 && (
+                    <HomePage
+                        firstName="Jacob"
+                        projects={exampleProjects}
+                        onNewCampaignPress={goToCreateCampaign}
+                    />
+                )}
+                {currentStep === 2 && <CreateCampaign />}
+            </Animated.View>
         </View>
     );
 }
@@ -66,8 +111,12 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: "#1E2430",
-        alignItems: "center",
+        overflow: "hidden",
+    },
+    pageContainer: {
+        ...StyleSheet.absoluteFillObject,
         justifyContent: "center",
+        overflow: "hidden",
     },
     navigationContainer: {
         flexDirection: "row",

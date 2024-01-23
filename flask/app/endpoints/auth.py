@@ -11,7 +11,7 @@ from flask import (
     g, session, request
 )
 
-from app.db import db_session
+from app.ext.db import db_session
 from app.models import User
 
 #Ouath2 set up based on https://blog.miguelgrinberg.com/post/oauth-authentication-with-flask-in-2023
@@ -122,14 +122,25 @@ class Callback(Resource):
         return redirect(url_for('index'))
 
 def load_logged_in_user():
-    # user_id = session.get('user_id')
+    user_id = session.get('user_id')
 
-    # if user_id is None:
-    #     g.user = None
-    # else:
-    #     g.user = User.query.filter_by(user_id=user_id).first()
-    g.user = User(None, None)
-    g.user.user_id = 1
+    if user_id is None:
+        g.user = None
+        
+        # TODO: remove this once we have a login page
+        session['user_id'] = 1
+        load_logged_in_user()
+        # End of TODO
+        
+    else:
+        g.user = User.query.filter_by(user_id=user_id).first()
+        
+        # TODO: remove this once we have a login page
+        if g.user is None:
+            g.user = User(None, None)
+            g.user.user_id = 1
+            db_session.add(g.user)
+        # End of TODO
     
 @auth_ns.route('/logout')
 class Logout(Resource):
@@ -137,4 +148,8 @@ class Logout(Resource):
         session.clear()
         logout_user()
         return {'message' : 'Logged out'}
+    
+
+
+    
 

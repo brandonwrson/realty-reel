@@ -11,16 +11,13 @@ from flask import (
     g, session, make_response, current_app, jsonify
 )
 
-def edit_video(upload):
-    clips = parseJSON(upload.labels, "")
+def edit_video(upload, tags):
+    clips = parseJSON(upload.labels, tags)
     out_path = videoEdit(clips, upload.filepath)
     return out_path
 
 def parseJSON(data, userTags):
     
-    # Hard-coded placeholder
-    userTags = ["Kitchen", "Bathroom", "Living Room"]
-
     clips = []
     for x in data:
         # Filters to clips with user label over 3 seconds long
