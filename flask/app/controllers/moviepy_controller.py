@@ -18,6 +18,16 @@ def edit_video(upload, tags):
 
 def parseJSON(data, userTags):
     
+    print(userTags)
+
+    # Saving JSON file for debug purposes
+    #save_file = open("test","w")
+    #json.dump(data, save_file, indent = 6)  
+    #save_file.close()
+
+    # Hard-coded placeholder
+    #userTags = ["Kitchen", "Living Room", "Dining Room", "Bathroom", "Bedroom"]
+
     clips = []
     for x in data:
         # Filters to clips with user label over 3 seconds long
@@ -28,19 +38,34 @@ def parseJSON(data, userTags):
     for x in clips:
         print(x)
 
+    longest_clips = []
+    for x in userTags:
+        maxClipRuntime = 0
+        maxClipIndex = 0
+        tagFound = False
+        for i in range(len(clips)):
+            if x == clips[i][0]:
+                tagFound = True
+                clipRuntime = clips[i][2]-clips[i][1]
+                if maxClipRuntime < clipRuntime:
+                    maxClipRuntime = clipRuntime
+                    maxClipIndex = i
+        if tagFound == True:
+            longest_clips.append(clips[maxClipIndex])
+
+    # Order clips in order they appear in video
+    longest_clips.sort(key=lambda longest_clips: longest_clips[1])
+    print(longest_clips)
+
     # Handle potential overlaps
-    for x in clips:
-        for y in clips:
+    for x in longest_clips:
+        for y in longest_clips:
             if x[1] < y[1] and x[2] >= y[2]: # If x completely overlaps y: [x------(y---------)----------]
                 print("Full overlap detected between: ",x,"and",y,"\n")
                 y[0] = "remove" # Mark index for removal
-
             if x[1] < y[1] and x[2] > y[1] and x[2] < y[2]: # If x partially overlaps y: [x------(y---]----)
                 print("partial overlap detected between: ",x,"and",y,"\n")
-                y[1] = x[2] # Include overlap in x and remove it from y
-
-    # Remove indices marked for removal
-    clips[:] = [x for x in clips if not (x[0] == 'remove')]
+                x[2] = y[1] # Include overlap in y and remove it from x
 
     # Calculate desired clip runtime
     targetRuntime = 30000 
@@ -48,53 +73,55 @@ def parseJSON(data, userTags):
     targetClipRuntime = (targetRuntime / len(clips))
 
     # Get runtime of all clips before trimming
-    for x in clips:
+    for x in longest_clips:
         length = x[2]-x[1]
         clipsRuntime += length
     print("Old clips length:",clipsRuntime)
 
-    # Trims clips > 5s to 5s until target runtime is met
-    for x in clips:
-        if (clipsRuntime > targetRuntime):
-            if (x[2]-x[1] > targetClipRuntime):
-                x[2] = x[2] - (length - targetClipRuntime) / 2
-                x[1] = x[1] + (length - targetClipRuntime) / 2
-                clipsRuntime = clipsRuntime - (length - targetClipRuntime)
+    # If video is > 30s
+    if (clipsRuntime > targetRuntime):
+        numOffendingClips = len(longest_clips)
+        dynamicTargetRuntime = targetRuntime 
+        for x in longest_clips:
+            if x[2]-x[1] < targetClipRuntime:
+                numOffendingClips -= 1
+                dynamicTargetRuntime -= x[2]-x[1]
 
-    # Get runtime of all clips after trimming (should be < 30000)
-    clipsRuntime = 0
-    for x in clips:
-        length = x[2]-x[1]
-        clipsRuntime += length
+        targetClipRuntime = (dynamicTargetRuntime / numOffendingClips)
+        print(targetClipRuntime)
 
-    print("New clips length:",clipsRuntime,"\n")
-
-    # Groups elements in order they naturally appear (if first clip is kitchen, put all kitchen first, etc.)
-    new_clips = [] # Temp array
-    alreadyDone = [] # Track if element has already been sorted
-    for x in clips:
-        if x[0] not in alreadyDone:
-            alreadyDone.append(x[0])
-            for y in clips:
-                if x[0] == y[0]:
-                    new_clips.append(y)
-    
+        # Trims clips
+        for x in longest_clips:
+            length = x[2]-x[1]
+            if (length > targetClipRuntime):
+                x[2] = x[2] - ((length - targetClipRuntime) / 2)
+                x[1] = x[1] + ((length - targetClipRuntime) / 2)
+                        
     # Print final clips
     print("--- Final Timestamps ---")
-    for x in new_clips:
+    for x in longest_clips:
         print(x)
 
-    return new_clips      
+    return longest_clips    
 
 def videoEdit(clips, local_dir):
 
-    #user = g.user
+    """
+    txt_clips = []
+    for x in clips:
+        txt_clip = TextClip(x[0],fontsize=75,color='white')
+        #txt_clip = txt_clip.set_pos('center').set_duration(x[2]-x[1])
+        #txt_clips.append(txt_clip)
+    """
 
     # Input video (hard-coded temp)
     # video_title = "testhousetour2.mp4"
     # local_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], str(user.user_id),video_title)
     video = VideoFileClip(local_dir)
     
+    #video = video.resize(height=1920)
+    #video = video.crop(x1=1166.6,y1=0,x2=2246.6,y2=1920)
+
     # If vertical video, ensure it outputs as vertical
     if video.rotation == 90:
         video = video.resize(video.size[::-1])
@@ -104,6 +131,12 @@ def videoEdit(clips, local_dir):
     subclips = []
     for x in clips:
         subclips.append(video.subclip(x[1] / 1000,x[2] / 1000)) # converts ms to s rounded down
+
+    """
+    print("TEST")
+    for x,y in subclips,txt_clips:
+        x = CompositeVideoClip([x,y])
+    """
 
     # Concatenate clips
     final_clip = concatenate_videoclips(subclips)
