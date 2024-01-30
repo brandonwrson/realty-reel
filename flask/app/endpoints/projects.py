@@ -62,6 +62,37 @@ class ProjCreate(Resource):
                             }, 201)
         return {"message" : "Error creating project!"}, 500
 
+@proj_ns.route('/addRaw', methods=['PUT'])
+@proj_ns.doc(params={'proj_id' : 'Project ID', 'raw_id' : 'Raw ID'})
+class ProjAddRaw(Resource):
+    def put(self):
+        load_logged_in_user()
+        userId = session.get('user_id')
+        if userId is None:
+            userId = 999
+            return {'message' : 'Not Authorized!'}, 401
+        parser = reqparse.RequestParser()
+        parser.add_argument('proj_id', type=int, help='Project ID', location='args', required=True)
+        parser.add_argument('raw_id', type=str, help='Raw ID', location='args', required=True)
+
+        args = parser.parse_args()
+        proj_id = args['proj_id']
+        raw_id = args['raw_id']
+        error = None
+        project = Project.query.filter_by(proj_id=proj_id).first()
+        if (project is None):
+            return {'message' : f'Project {id} not found!'}, 404
+        elif(project.user_id != userId):
+            return {'message' : 'Not authorized!'}, 401
+        else:
+            project.raw_id= raw_id
+            db_session.commit() 
+            return make_response({'message' : 'Success!', 
+                            'id' : project.proj_id,
+                            'user_id' : project.user_id,
+                            'raw_id' : project.raw_id,
+                            }, 201)
+
 @proj_ns.route('/update', methods=['PUT'])
 @proj_ns.doc(params={'proj_id' : 'Project ID', 'address1' : 'Address Line 1', 'address2' : 'Address Line 2', 'city' : 'City', 'state' : 'State', 'zip' : 'Zip Code',
                       'country' : 'Country', 'housetype' : 'House Type', 'numbeds' : 'Number of beds','numbath' : 'Number of baths',
@@ -147,8 +178,9 @@ class ProjGetter(Resource):
             return {'message' : 'Not authorized!'}, 401
         else:
             return make_response({'message' : 'Success!',
-                                'user_id' : project.user_id, #TODO eventually remove this, just for debugging
                                 'proj_id' : project.proj_id,
+                                'user_id' : project.user_id, #TODO eventually remove this, just for debugging
+                                'raw_id' : project.raw_id, 
                                 'address1' : project.address1,
                                 'address2' : project.address2,
                                 'city' : project.city,

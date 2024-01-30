@@ -2,7 +2,7 @@ import json
 import zlib
 from datetime import datetime
 
-from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Float, LargeBinary
+from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Float, LargeBinary, ARRAY
 from sqlalchemy.orm import relationship
 from flask_login import UserMixin
 from app.ext.db import Base
@@ -105,6 +105,7 @@ class Project(Base):
     __tablename__ = 'projects'
     proj_id = Column(Integer, primary_key = True)
     user_id = Column(Integer, ForeignKey('users.user_id'))
+    raw_id = Column(String(64), ForeignKey('uploads.raw_id'))
     address1 = Column(String(46))
     address2 = Column(String(46))
     city = Column(String(50))
@@ -121,6 +122,7 @@ class Project(Base):
 
     def __init__(self, user_id, address1=None, address2=None, city=None, state=None, zip=None, country=None, housetype=None, numbeds=None, numbath=None, sqrfoot=None, rent=None, desc=None):
         self.user_id = user_id
+        self.raw_id = None
         self.address1 = address1
         self.address2 = address2
         self.city = city
@@ -138,7 +140,7 @@ class Project(Base):
         return json.dumps(self.json())
         
     def json(self):
-        return {'id' : self.proj_id, 'user' : self.user_id, 'address1' : self.address1, 'address2' : self.address2, 'city' : self.city,
+        return {'id' : self.proj_id, 'user' : self.user_id, 'raw' : self.raw_id, 'address1' : self.address1, 'address2' : self.address2, 'city' : self.city,
                  'state' : self.state, 'zip' : self.zip, 'country' : self.country, 'housetype' : self.housetype, 'numbeds' : self.numbeds,
                    'numbath' : self.numbath, 'sqrfoot' : self.sqrfoot, 'rent' : self.rent, 'desc' : self.desc}
 
