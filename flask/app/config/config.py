@@ -2,7 +2,6 @@ from os import environ
 def getAllConfig(app):
     app.config.from_mapping(
         SECRET_KEY='dev',
-        PROPAGATE_EXCEPTIONS=True,
         SQLALCHEMY_DATABASE_URI="sqlite:///instance/realtyreel.db",
         UPLOAD_FOLDER="instance/files/uploads",
         EDITED_FOLDER="instance/files/edited"

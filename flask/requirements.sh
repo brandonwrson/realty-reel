@@ -8,7 +8,7 @@ echo "Update existing packages"
 
 echo "Installing PyPy 7.3 and Python 3.9"
 
-mamba install pypy=7.3 python=3.9 -y
+mamba install python=3.10 -y
 
 echo "Installing Flask 2.3 and supporting packages"
 
@@ -26,5 +26,6 @@ mamba install pytest=7.4 coverage=7.2 mutmut=2.4 -y
 
 echo "Installing pip packages"
 
+pip install openai==1.9.0
 pip install moviepy==1.0.3
 pip install flask_login==0.6.3
