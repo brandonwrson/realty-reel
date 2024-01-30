@@ -4,8 +4,8 @@ import { Formik } from "formik";
 import TextInput from "../input/text/TextInput";
 import Button from "../input/buttons/Button";
 import * as Yup from "yup";
-import Form from "./form"; // Import your other forms
-import TagSelection from "./tagSelection";
+import Instructions from "./instructions";
+import InputInfo from "./inputInfo";
 import TakeVideo from "./takeVideo";
 
 // Define the validation schema for the first step
@@ -64,12 +64,14 @@ const CreateCampaign = () => {
                         )}
                     </Formik>
                 )}
-                {currentStep === 2 && <Form onNextPress={handleNextStep} />}
+                {currentStep === 2 && (
+                    <Instructions onNextPress={handleNextStep} />
+                )}
                 {currentStep === 3 && (
-                    <TagSelection onNextPress={handleNextStep} />
+                    <TakeVideo onNextPress={handleNextStep} />
                 )}
                 {currentStep === 4 && (
-                    <TakeVideo onNextPress={handleNextStep} />
+                    <InputInfo onNextPress={handleNextStep} />
                 )}
             </View>
         </>
