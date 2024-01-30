@@ -11,6 +11,7 @@ import app.endpoints.rekognition as rekognition
 import app.endpoints.upload as upload
 import app.endpoints.projects as projects
 import app.endpoints.execute as execute
+import app.endpoints.openai as openai
 
 from app.models import User
 from app.config.config import getAllConfig
