@@ -16,7 +16,11 @@ const campaignSchema = Yup.object().shape({
         .max(50, "Campaign name can't be longer than 50 characters"),
 });
 
-const CreateCampaign = () => {
+interface CreateCampaignProps {
+    onHomePagePress: () => void;
+}
+
+const CreateCampaign = ({ onHomePagePress }: CreateCampaignProps) => {
     const [title, setTitle] = useState("My Campaign");
     const [currentStep, setCurrentStep] = useState(1);
 
@@ -71,7 +75,10 @@ const CreateCampaign = () => {
                     <TakeVideo onNextPress={handleNextStep} />
                 )}
                 {currentStep === 4 && (
-                    <InputInfo onNextPress={handleNextStep} />
+                    <InputInfo
+                        onNextPress={handleNextStep}
+                        onHomePagePress={onHomePagePress}
+                    />
                 )}
             </View>
         </>

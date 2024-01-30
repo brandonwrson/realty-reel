@@ -5,9 +5,13 @@ import TagSelection from "./tagSelection";
 
 interface InputInfoProps {
     onNextPress: () => void;
+    onHomePagePress: () => void;
 }
 
-export default function InputInfo({ onNextPress }: InputInfoProps) {
+export default function InputInfo({
+    onNextPress,
+    onHomePagePress,
+}: InputInfoProps) {
     const [currentStep, setCurrentStep] = useState(1);
 
     const handleNextStep = () => {
@@ -20,8 +24,10 @@ export default function InputInfo({ onNextPress }: InputInfoProps) {
         <View>
             <View></View>
             <View>
-                <Form onNextPress={handleNextStep}></Form>
-                <TagSelection onNextPress={onNextPress}></TagSelection>
+                {currentStep === 1 && <Form onNextPress={handleNextStep} />}
+                {currentStep === 2 && (
+                    <TagSelection onNextPress={onHomePagePress} />
+                )}
             </View>
         </View>
     );
