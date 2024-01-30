@@ -7,9 +7,9 @@ from flask import (
     g, session, make_response, request
 )
 
-from app.db import db_session
+from app.ext.db import db_session
 from app.models import Project
-
+from app.endpoints.auth import load_logged_in_user
 
 @proj_ns.route('/create', methods=['POST'])
 @proj_ns.doc(params={'address1' : 'Address Line 1', 'address2' : 'Address Line 2', 'city' : 'City', 'state' : 'State', 'zip' : 'Zip Code',
@@ -17,11 +17,12 @@ from app.models import Project
                         'sqrfoot' : 'Square Footage', 'rent' : 'Rent', 'desc' : 'Description'})
 class ProjCreate(Resource):
     def post(self):
+        load_logged_in_user() #TODO eventually remove this, should be happening on every request
         userId = session.get('user_id')
         #TODO eventually do some kind of authentication here
         if userId is None:
             userId = 999
-            print("Not Authorzied! debug acces permitted")
+            return "Not Authorzied! debug acces permitted", 401
             #return {'message' : 'Not Authorized!'}, 401
         parser = reqparse.RequestParser()
         parser.add_argument('address1', type=str, help='Address Line 1', location='form')
@@ -56,7 +57,9 @@ class ProjCreate(Resource):
         db_session.commit()
         if error is None and project is not None:
             return make_response({'message' : 'Success!', 
-                            'proj_id' : project.proj_id}, 201)
+                            'proj_id' : project.proj_id,
+                            'user_id' : project.user_id, #TODO eventually remove this, just for debugging
+                            }, 201)
         return {"message" : "Error creating project!"}, 500
 
 @proj_ns.route('/update', methods=['PUT'])
@@ -65,6 +68,7 @@ class ProjCreate(Resource):
                         'sqrfoot' : 'Square Footage', 'rent' : 'Rent', 'desc' : 'Description'})
 class ProjUpdate(Resource):
     def put(self):
+        load_logged_in_user() #TODO eventually remove this, should be happening on every request
         userId = session.get('user_id')
         #TODO eventually do some kind of authentication here
         if userId is None:
@@ -102,7 +106,7 @@ class ProjUpdate(Resource):
         project = Project.query.filter_by(proj_id=proj_id).first()
         if (project is None):
             return {'message' : f'Project {id} not found!'}, 404
-        elif(project.user != userId):
+        elif(project.user_id != userId):
             return {'message' : 'Not authorized!'}, 401
         else:
             project.address1 = addr1
@@ -119,11 +123,14 @@ class ProjUpdate(Resource):
             project.desc = desc
             db_session.commit()
             return make_response({'message' : 'Success!', 
-                            'id' : project.proj_id}, 201)
+                            'id' : project.proj_id,
+                            'user_id' : project.user_id, #TODO eventually remove this, just for debugging
+                            }, 201)
 @proj_ns.route('/get')
 @proj_ns.doc(params={'proj_id' : 'Project ID'})
 class ProjGetter(Resource):
     def get(self):
+        load_logged_in_user() #TODO eventually remove this, should be happening on every request
         #TODO eventually do some kind of authentication here to ensure ownership of project
         proj_id = request.args.get('proj_id') 
 
@@ -136,10 +143,11 @@ class ProjGetter(Resource):
         project = Project.query.filter_by(proj_id=proj_id).first()
         if (project is None):
             return {'message' : f'Project {proj_id} not found!'}, 404
-        elif(project.user != userId):
+        elif(project.user_id != userId):
             return {'message' : 'Not authorized!'}, 401
         else:
-            return make_response({'message' : 'Success!', 
+            return make_response({'message' : 'Success!',
+                                'user_id' : project.user_id, #TODO eventually remove this, just for debugging
                                 'proj_id' : project.proj_id,
                                 'address1' : project.address1,
                                 'address2' : project.address2,
@@ -158,6 +166,7 @@ class ProjGetter(Resource):
 @proj_ns.doc(params={'proj_id' : 'Project ID'})
 class ProjDelete(Resource):
     def delete(self):
+        load_logged_in_user() #TODO eventually remove this, should be happening on every request
         #TODO eventually do some kind of authentication here to ensure ownership of project
         proj_id = request.args.get('proj_id') 
 
@@ -170,10 +179,28 @@ class ProjDelete(Resource):
         project = Project.query.filter_by(proj_id=proj_id).first()
         if (project is None):
             return {'message' : f'Project {proj_id} not found!'}, 404
-        elif(project.user != userId):
+        elif(project.user_id != userId):
             return {'message' : 'Not authorized!'}, 401
         else:
             db_session.delete(project)
             db_session.commit()
             return {'message' : 'Success!'}, 200
+        
+#Endpoint for getting all projects for a user
+@proj_ns.route('/getAll')
+class ProjGetAll(Resource):
+    def get(self):
+        load_logged_in_user() #TODO eventually remove this, should be happening on every request
+        userId = session.get('user_id')
+            
+        if userId is None:
+            userId = 999
+            return {'message' : 'Not Authorized!'}, 401
+
+        projects = Project.query.filter_by(user_id=userId).all()
+        if (projects is None):
+            return {'message' : f'No projects found!'}, 404
+        else:
+            return make_response({'message' : 'Success!', 
+                                'projects' : projects.__repr__()}, 200)
         

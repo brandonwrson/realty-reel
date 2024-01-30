@@ -1,6 +1,6 @@
 import { FormikErrors } from "formik";
 import React from "react";
-import { View, Text, TextInput as RNTextInput, StyleSheet } from "react-native";
+import { View, Text, TextInput as RNTextInput, StyleSheet, Platform } from "react-native";
 
 interface TextAreaProps {
     title: string;
@@ -100,8 +100,11 @@ const styles = StyleSheet.create({
         fontSize: 15,
         color: "#FFF",
         paddingVertical: 10,
-        outlineStyle: "none",
-        outlineWidth: 0,
+        ...Platform.select({
+            web: {
+              outlineStyle: 'none'
+            }
+      }),
         flexGrow: 1,
     },
     inputError: {

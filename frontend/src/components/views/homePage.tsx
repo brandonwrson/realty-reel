@@ -45,12 +45,14 @@ const HomePage = ({
             <Text style={styles.placeholderText}>
                 Your projects will appear here.
             </Text>
-            <DashedButton
-                enabled={true}
-                iconName="plus"
-                label="Create New Campaign"
-                onPress={onNewCampaignPress}
-            />
+            <View>
+                <DashedButton
+                    enabled={true}
+                    iconName="plus"
+                    label="Create New Campaign"
+                    onPress={onNewCampaignPress}
+                />
+            </View>
         </View>
     );
 };

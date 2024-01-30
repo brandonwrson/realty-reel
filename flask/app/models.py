@@ -5,7 +5,7 @@ from datetime import datetime
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Float, LargeBinary
 from sqlalchemy.orm import relationship
 from flask_login import UserMixin
-from app.db import Base
+from app.ext.db import Base
 from app.helpers.extensions import VIDEO_EXT, IMAGE_EXT, GIF_EXT
 
 #id is not user_id for the sake of flask-login
@@ -119,8 +119,8 @@ class Project(Base):
     desc = Column(String(1000))
 
 
-    def __init__(self, user, address1=None, address2=None, city=None, state=None, zip=None, country=None, housetype=None, numbeds=None, numbath=None, sqrfoot=None, rent=None, desc=None):
-        self.user = user
+    def __init__(self, user_id, address1=None, address2=None, city=None, state=None, zip=None, country=None, housetype=None, numbeds=None, numbath=None, sqrfoot=None, rent=None, desc=None):
+        self.user_id = user_id
         self.address1 = address1
         self.address2 = address2
         self.city = city
@@ -138,7 +138,7 @@ class Project(Base):
         return json.dumps(self.json())
         
     def json(self):
-        return {'id' : self.proj_id, 'user' : self.user, 'address1' : self.address1, 'address2' : self.address2, 'city' : self.city,
+        return {'id' : self.proj_id, 'user' : self.user_id, 'address1' : self.address1, 'address2' : self.address2, 'city' : self.city,
                  'state' : self.state, 'zip' : self.zip, 'country' : self.country, 'housetype' : self.housetype, 'numbeds' : self.numbeds,
                    'numbath' : self.numbath, 'sqrfoot' : self.sqrfoot, 'rent' : self.rent, 'desc' : self.desc}
 

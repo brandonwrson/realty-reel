@@ -15,8 +15,8 @@ import app.endpoints.openai as openai
 
 from app.models import User
 from app.config.config import getAllConfig
-import app.db as db
-import app.clean as clean
+import app.ext.db as db
+import app.ext.clean as clean
 
 import sys
 

@@ -7,7 +7,7 @@ from flask import (
 
 from werkzeug.utils import secure_filename
 
-from app.db import db_session
+from app.ext.db import db_session
 from app.models import Raw
 from app.helpers.aws_helpers import upload_to_s3, delete_from_s3
 from app.controllers.rekognition_controller import trigger_rekognition, get_rekognition_labels

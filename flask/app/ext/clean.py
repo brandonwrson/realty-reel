@@ -10,7 +10,7 @@ def clean_command():
     """Clear all pycache and testing caches"""
     clear_pycache()
     clear_testing_cache()
-    click.echo('Cleared all caches and the database.')
+    click.echo('Cleared all caches.')
     
 def clear_pycache():
     [p.unlink() for p in pathlib.Path('.').rglob('*.py[co]')]
