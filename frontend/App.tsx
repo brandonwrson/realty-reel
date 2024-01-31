@@ -40,6 +40,10 @@ export default function App() {
         setCurrentStep(2);
     };
 
+    const goToHomePage = () => {
+        setCurrentStep(1);
+    };
+
     const toggleLoggedIn = () => {
         // Determine the direction of the animation based on the logged-in state
         const loginToValue = loggedIn ? 0 : -screenHeight;
@@ -101,7 +105,9 @@ export default function App() {
                         onNewCampaignPress={goToCreateCampaign}
                     />
                 )}
-                {currentStep === 2 && <CreateCampaign />}
+                {currentStep === 2 && (
+                    <CreateCampaign onHomePagePress={goToHomePage} />
+                )}
             </Animated.View>
         </View>
     );

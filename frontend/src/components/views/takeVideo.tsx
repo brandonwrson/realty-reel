@@ -11,16 +11,14 @@ const TakeVideo = ({ onNextPress }: TagSelectionProps) => {
     return (
         <>
             <Text style={styles.subheader}>Let’s film your property!</Text>
-            {/* <View>
+            <View>
                 <Button
                     enabled
                     label="Take A Video"
                     size="small"
-                    onPress={() => {
-                        onNextPress;
-                    }}
+                    onPress={onNextPress}
                 ></Button>
-            </View> */}
+            </View>
             <View style={styles.container}>
                 <VideoUpload></VideoUpload>
             </View>
@@ -40,7 +38,7 @@ const styles = StyleSheet.create({
         gap: 10,
         marginBottom: 10,
         marginHorizontal: 10,
-    }
+    },
 });
 
 export default TakeVideo;
