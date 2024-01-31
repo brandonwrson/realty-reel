@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import Icon from "react-native-vector-icons/FontAwesome";
 import Button from "../input/buttons/Button";
 
@@ -23,46 +23,52 @@ export default function Instructions({ onNextPress }: InstructionsProps) {
     };
 
     return (
-        <View>
+        <View style={styles.container}>
             {currentInstruction == 1 && (
-                <View>
-                    <Text>
-                        Optimize Lighting: Ensure high-quality video by
-                        maximizing natural light; open blinds and turn on all
+                <View style={styles.instructionContainer}>
+                    <Text style={styles.subheader}>
+                        Optimize Lighting:
+                    </Text>
+                    <Text style={styles.bodyText}>
+                        Ensure high-quality video by maximizing natural light. Open blinds and turn on all
                         lights to vividly showcase each area of the home.
                     </Text>
                 </View>
             )}
             {currentInstruction == 2 && (
-                <View>
-                    <Text>
-                        Steady and Smooth Filming: Maintain a professional look
-                        by keeping the camera stable. Use slow, smooth movements
+                <View style={styles.instructionContainer}>
+                    <Text style={styles.subheader}>
+                        Steady and Smooth Filming:
+                    </Text>
+                    <Text style={styles.bodyText}>
+                        Maintain a professional look by keeping the camera stable. Use slow, smooth movements
                         to create an engaging and fluid walkthrough experience.
                     </Text>
                 </View>
             )}
             {currentInstruction == 3 && (
-                <View>
-                    <Text>
-                        Focus on Composition: Highlight each section of the home
-                        separately, such as the kitchen, bathroom, and living
-                        room. This approach allows viewers to appreciate the
-                        unique aspects of each space.
+                <View style={styles.instructionContainer}>
+                    <Text style={styles.subheader}>
+                        Focus on Composition:
+                    </Text>
+                    <Text style={styles.bodyText}>
+                        Highlight each section of the home separately, such as the kitchen, bathroom, and living
+                        room. This approach allows viewers to appreciate the unique aspects of each space.
                     </Text>
                 </View>
             )}
             {currentInstruction == 4 && (
-                <View>
-                    <Text>
-                        Comprehensive Coverage: Don’t forget to include outdoor
-                        spaces like the front and back yards. Showcase special
-                        features that make your home unique, giving viewers a
-                        complete picture of the property.
+                <View style={styles.instructionContainer}>
+                    <Text style={styles.subheader}>
+                        Comprehensive Coverage:
+                    </Text>
+                    <Text style={styles.bodyText}>
+                        Don’t forget to include outdoor spaces like the front and back yards. Showcase special
+                        features that make your home unique, giving viewers a complete picture of the property.
                     </Text>
                 </View>
             )}
-            <View>
+            <View style={styles.navigationContainer}>
                 <TouchableOpacity
                     onPress={handlePreviousStep}
                     disabled={currentInstruction === 1}
@@ -73,12 +79,6 @@ export default function Instructions({ onNextPress }: InstructionsProps) {
                         color={currentInstruction === 1 ? "grey" : "black"}
                     />
                 </TouchableOpacity>
-                <View>
-                    <View></View>
-                    <View></View>
-                    <View></View>
-                    <View></View>
-                </View>
                 <TouchableOpacity
                     onPress={handleNextStep}
                     disabled={currentInstruction === 4}
@@ -99,3 +99,32 @@ export default function Instructions({ onNextPress }: InstructionsProps) {
         </View>
     );
 }
+
+const styles = StyleSheet.create({
+    container: {
+        justifyContent: "center",
+        alignItems: "center",
+    },
+    instructionContainer: {
+        marginHorizontal: 20,
+        marginBottom: 30,
+        width: "80%",
+    },
+    subheader: {
+        color: "#FFF",
+        fontFamily: "Inter_700Bold",
+        fontSize: 20,
+    },
+    bodyText: {
+        color: "#FFF",
+        fontFamily: "Inter_400Regular",
+        fontSize: 18,
+    },
+    navigationContainer: {
+        flexDirection: "row",
+        width: 80,
+        justifyContent: "space-between",
+        marginVertical: 20
+    },
+
+});
