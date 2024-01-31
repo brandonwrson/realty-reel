@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import Icon from "react-native-vector-icons/FontAwesome";
 import Button from "../input/buttons/Button";
 
@@ -23,79 +23,188 @@ export default function Instructions({ onNextPress }: InstructionsProps) {
     };
 
     return (
-        <View>
+        <View style={styles.container}>
             {currentInstruction == 1 && (
-                <View>
-                    <Text>
-                        Optimize Lighting: Ensure high-quality video by
-                        maximizing natural light; open blinds and turn on all
-                        lights to vividly showcase each area of the home.
+                <View style={styles.instructionView}>
+                    <Text style={styles.instructionTitle}>
+                        Optimize Lighting
+                    </Text>
+                    <Text style={styles.instructionText}>
+                        Ensure high-quality video by maximizing natural light;
+                        open blinds and turn on all lights to vividly showcase
+                        each area of the home.
                     </Text>
                 </View>
             )}
             {currentInstruction == 2 && (
-                <View>
-                    <Text>
-                        Steady and Smooth Filming: Maintain a professional look
-                        by keeping the camera stable. Use slow, smooth movements
-                        to create an engaging and fluid walkthrough experience.
+                <View style={styles.instructionView}>
+                    <Text style={styles.instructionTitle}>
+                        Steady and Smooth Filming
+                    </Text>
+                    <Text style={styles.instructionText}>
+                        Maintain a professional look by keeping the camera
+                        stable. Use slow, smooth movements to create an engaging
+                        and fluid walkthrough experience.
                     </Text>
                 </View>
             )}
             {currentInstruction == 3 && (
-                <View>
-                    <Text>
-                        Focus on Composition: Highlight each section of the home
-                        separately, such as the kitchen, bathroom, and living
-                        room. This approach allows viewers to appreciate the
-                        unique aspects of each space.
+                <View style={styles.instructionView}>
+                    <Text style={styles.instructionTitle}>
+                        Focus on Composition
+                    </Text>
+                    <Text style={styles.instructionText}>
+                        Highlight each section of the home separately, such as
+                        the kitchen, bathroom, and living room. This approach
+                        allows viewers to appreciate the unique aspects of each
+                        space.
                     </Text>
                 </View>
             )}
             {currentInstruction == 4 && (
-                <View>
-                    <Text>
-                        Comprehensive Coverage: Don’t forget to include outdoor
-                        spaces like the front and back yards. Showcase special
-                        features that make your home unique, giving viewers a
-                        complete picture of the property.
+                <View style={styles.instructionView}>
+                    <Text style={styles.instructionTitle}>
+                        Comprehensive Coverage
+                    </Text>
+                    <Text style={styles.instructionText}>
+                        Don’t forget to include outdoor spaces like the front
+                        and back yards. Showcase special features that make your
+                        home unique, giving viewers a complete picture of the
+                        property.
                     </Text>
                 </View>
             )}
-            <View>
+            <View style={styles.navigationContainer}>
                 <TouchableOpacity
+                    style={
+                        currentInstruction === 1
+                            ? styles.navDisabled
+                            : styles.navEnabled
+                    }
                     onPress={handlePreviousStep}
                     disabled={currentInstruction === 1}
                 >
                     <Icon
                         name="arrow-left"
-                        size={30}
-                        color={currentInstruction === 1 ? "grey" : "black"}
+                        size={15}
+                        color={currentInstruction === 1 ? "#828282" : "white"}
                     />
                 </TouchableOpacity>
-                <View>
-                    <View></View>
-                    <View></View>
-                    <View></View>
-                    <View></View>
+                <View style={styles.indicatorContainer}>
+                    <View
+                        style={
+                            currentInstruction === 1
+                                ? styles.indicatorActive
+                                : styles.indicatorInactive
+                        }
+                    ></View>
+                    <View
+                        style={
+                            currentInstruction === 2
+                                ? styles.indicatorActive
+                                : styles.indicatorInactive
+                        }
+                    ></View>
+                    <View
+                        style={
+                            currentInstruction === 3
+                                ? styles.indicatorActive
+                                : styles.indicatorInactive
+                        }
+                    ></View>
+                    <View
+                        style={
+                            currentInstruction === 4
+                                ? styles.indicatorActive
+                                : styles.indicatorInactive
+                        }
+                    ></View>
                 </View>
                 <TouchableOpacity
+                    style={
+                        currentInstruction === 4
+                            ? styles.navDisabled
+                            : styles.navEnabled
+                    }
                     onPress={handleNextStep}
                     disabled={currentInstruction === 4}
                 >
                     <Icon
                         name="arrow-right"
-                        size={30}
-                        color={currentInstruction === 4 ? "grey" : "black"}
+                        size={15}
+                        color={currentInstruction === 4 ? "#828282" : "white"}
                     />
                 </TouchableOpacity>
             </View>
             <Button
                 enabled={currentInstruction === 4}
                 size="small"
-                label="Next (1/3)"
+                label="Film Video!"
                 onPress={onNextPress}
             />
         </View>
     );
 }
+
+const styles = StyleSheet.create({
+    container: {
+        gap: 50,
+        alignItems: "center",
+        marginVertical: 40,
+        flexGrow: 1,
+    },
+    instructionView: {
+        gap: 20,
+        maxWidth: 400,
+        flexGrow: 1,
+        justifyContent: "space-between",
+    },
+    instructionTitle: {
+        color: "#FFF",
+        fontFamily: "Inter",
+        fontSize: 24,
+        fontWeight: "700",
+    },
+    instructionText: {
+        color: "#FFF",
+        fontFamily: "Inter",
+        fontSize: 16,
+        fontWeight: "400",
+    },
+    navigationContainer: {
+        flexDirection: "row",
+        gap: 20,
+        alignItems: "center",
+        alignSelf: "center",
+    },
+    navEnabled: {
+        borderRadius: 50,
+        backgroundColor: "#006EB8",
+        paddingHorizontal: 5,
+        paddingVertical: 4,
+    },
+    navDisabled: {
+        borderRadius: 50,
+        backgroundColor: "#4D4D4D",
+        paddingHorizontal: 5,
+        paddingVertical: 4,
+    },
+    indicatorContainer: {
+        flexDirection: "row",
+        gap: 20,
+        alignItems: "center",
+        alignContent: "center",
+    },
+    indicatorActive: {
+        height: 7,
+        width: 7,
+        backgroundColor: "#006EB8",
+        borderRadius: 7,
+    },
+    indicatorInactive: {
+        height: 7,
+        width: 7,
+        backgroundColor: "white",
+        borderRadius: 7,
+    },
+});
