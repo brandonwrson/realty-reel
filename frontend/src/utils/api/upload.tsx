@@ -1,0 +1,43 @@
+import { API_BASE_URL } from "./api";
+import axios from "axios";
+import { Platform } from "react-native";
+import * as FileSystem from 'expo-file-system';
+
+const apiService = axios.create({
+    baseURL: API_BASE_URL + "/api/raw",
+});
+
+const fetchVideoFromUri = async (uri: string) => {
+    const response = await fetch(uri);
+    const blob = await response.blob();
+    return blob;
+};
+
+export const uploadVideo = async (uri: string) => {
+    try {
+        if (Platform.OS === 'web') {
+            console.log("Uploading Video");
+            const fileData = await fetchVideoFromUri(uri);
+            const file = new File([fileData], "video.mp4", {
+                type: "video/mp4",
+            });
+            const formData = new FormData();
+            formData.append("file", file);
+
+            const response = await apiService.put("/upload", formData);
+        }
+        else if (Platform.OS === 'ios' || Platform.OS === 'android') {
+            const response = await FileSystem.uploadAsync(
+                API_BASE_URL + "/api/raw/upload",
+                uri, {
+                    fieldName: "file",
+                    httpMethod: "PUT",
+                    uploadType: FileSystem.FileSystemUploadType.MULTIPART
+                }
+            );
+        }
+    } catch (error) {
+        console.error("Error uploading video:", error);
+        throw error;
+    }
+};
