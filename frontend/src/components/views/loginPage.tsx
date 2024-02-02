@@ -101,15 +101,13 @@ const styles = StyleSheet.create({
     },
     title: {
         color: "#FFF",
-        fontFamily: "Inter",
+        fontFamily: "Inter_800ExtraBold",
         fontSize: 30,
-        fontWeight: "800",
     },
     subtitle: {
         color: "#FFF",
-        fontFamily: "Inter",
+        fontFamily: "Inter_700Bold",
         fontSize: 20,
-        fontWeight: "700",
     },
     loginButton: {
         backgroundColor: "#007AFF",
@@ -127,16 +125,14 @@ const styles = StyleSheet.create({
     },
     loginButtonText: {
         color: "#FFF",
-        fontFamily: "Inter",
+        fontFamily: "Inter_700Bold",
         fontSize: 20,
-        fontWeight: "700",
         alignSelf: "center",
     },
     signupButtonText: {
         color: "#FFF",
-        fontFamily: "Inter",
+        fontFamily: "Inter_700Bold",
         fontSize: 20,
-        fontWeight: "700",
         alignSelf: "center",
     },
 });
