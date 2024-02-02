@@ -31,7 +31,7 @@ const exampleProjects: any = [
 export default function App() {
     const [currentStep, setCurrentStep] = useState(1);
     const [loggedIn, setLoggedIn] = useState(false);
-    const [loginPageHeight, setLoginPageHeight] = useState("100%");
+    const [loginPageVisibility, setLoginPageVisibility] = useState(true);
 
     // Refs for animated values
     const loginOffset = useRef(new Animated.Value(0)).current;
@@ -63,7 +63,7 @@ export default function App() {
                 useNativeDriver: true,
             }),
         ]).start(() => {
-            setLoginPageHeight(loggedIn ? "100%" : "0%");
+            setLoginPageVisibility(loggedIn);
         });
 
         setLoggedIn(!loggedIn);
@@ -87,14 +87,18 @@ export default function App() {
 
     return (
         <View style={styles.container}>
-            <Animated.View
-                style={[
-                    styles.loginContainer,
-                    { transform: [{ translateY: loginOffset }] },
-                ]}
-            >
-                <LoginPage toggleLoggedIn={toggleLoggedIn} />
-            </Animated.View>
+            {loginPageVisibility && (
+                <Animated.View
+                    style={[
+                        styles.loginContainer,
+                        {
+                            transform: [{ translateY: loginOffset }],
+                        },
+                    ]}
+                >
+                    <LoginPage toggleLoggedIn={toggleLoggedIn} />
+                </Animated.View>
+            )}
             <Animated.View
                 style={[
                     styles.pageContainer,
