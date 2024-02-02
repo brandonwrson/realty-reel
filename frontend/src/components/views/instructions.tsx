@@ -25,75 +25,121 @@ export default function Instructions({ onNextPress }: InstructionsProps) {
     return (
         <View style={styles.container}>
             {currentInstruction == 1 && (
-                <View style={styles.instructionContainer}>
-                    <Text style={styles.subheader}>
-                        Optimize Lighting:
+                <View style={styles.instructionView}>
+                    <Text style={styles.instructionTitle}>
+                        Optimize Lighting
                     </Text>
-                    <Text style={styles.bodyText}>
-                        Ensure high-quality video by maximizing natural light. Open blinds and turn on all
-                        lights to vividly showcase each area of the home.
+                    <Text style={styles.instructionText}>
+                        Ensure high-quality video by maximizing natural light;
+                        open blinds and turn on all lights to vividly showcase
+                        each area of the home.
                     </Text>
                 </View>
             )}
             {currentInstruction == 2 && (
-                <View style={styles.instructionContainer}>
-                    <Text style={styles.subheader}>
-                        Steady and Smooth Filming:
+                <View style={styles.instructionView}>
+                    <Text style={styles.instructionTitle}>
+                        Steady and Smooth Filming
                     </Text>
-                    <Text style={styles.bodyText}>
-                        Maintain a professional look by keeping the camera stable. Use slow, smooth movements
-                        to create an engaging and fluid walkthrough experience.
+                    <Text style={styles.instructionText}>
+                        Maintain a professional look by keeping the camera
+                        stable. Use slow, smooth movements to create an engaging
+                        and fluid walkthrough experience.
                     </Text>
                 </View>
             )}
             {currentInstruction == 3 && (
-                <View style={styles.instructionContainer}>
-                    <Text style={styles.subheader}>
-                        Focus on Composition:
+                <View style={styles.instructionView}>
+                    <Text style={styles.instructionTitle}>
+                        Focus on Composition
                     </Text>
-                    <Text style={styles.bodyText}>
-                        Highlight each section of the home separately, such as the kitchen, bathroom, and living
-                        room. This approach allows viewers to appreciate the unique aspects of each space.
+                    <Text style={styles.instructionText}>
+                        Highlight each section of the home separately, such as
+                        the kitchen, bathroom, and living room. This approach
+                        allows viewers to appreciate the unique aspects of each
+                        space.
                     </Text>
                 </View>
             )}
             {currentInstruction == 4 && (
-                <View style={styles.instructionContainer}>
-                    <Text style={styles.subheader}>
-                        Comprehensive Coverage:
+                <View style={styles.instructionView}>
+                    <Text style={styles.instructionTitle}>
+                        Comprehensive Coverage
                     </Text>
-                    <Text style={styles.bodyText}>
-                        Don’t forget to include outdoor spaces like the front and back yards. Showcase special
-                        features that make your home unique, giving viewers a complete picture of the property.
+                    <Text style={styles.instructionText}>
+                        Don’t forget to include outdoor spaces like the front
+                        and back yards. Showcase special features that make your
+                        home unique, giving viewers a complete picture of the
+                        property.
                     </Text>
                 </View>
             )}
             <View style={styles.navigationContainer}>
                 <TouchableOpacity
+                    style={
+                        currentInstruction === 1
+                            ? styles.navDisabled
+                            : styles.navEnabled
+                    }
                     onPress={handlePreviousStep}
                     disabled={currentInstruction === 1}
                 >
                     <Icon
                         name="arrow-left"
-                        size={30}
-                        color={currentInstruction === 1 ? "grey" : "black"}
+                        size={15}
+                        color={currentInstruction === 1 ? "#828282" : "white"}
                     />
                 </TouchableOpacity>
+                <View style={styles.indicatorContainer}>
+                    <View
+                        style={
+                            currentInstruction === 1
+                                ? styles.indicatorActive
+                                : styles.indicatorInactive
+                        }
+                    ></View>
+                    <View
+                        style={
+                            currentInstruction === 2
+                                ? styles.indicatorActive
+                                : styles.indicatorInactive
+                        }
+                    ></View>
+                    <View
+                        style={
+                            currentInstruction === 3
+                                ? styles.indicatorActive
+                                : styles.indicatorInactive
+                        }
+                    ></View>
+                    <View
+                        style={
+                            currentInstruction === 4
+                                ? styles.indicatorActive
+                                : styles.indicatorInactive
+                        }
+                    ></View>
+                </View>
                 <TouchableOpacity
+                    style={
+                        currentInstruction === 4
+                            ? styles.navDisabled
+                            : styles.navEnabled
+                    }
                     onPress={handleNextStep}
                     disabled={currentInstruction === 4}
                 >
                     <Icon
                         name="arrow-right"
-                        size={30}
-                        color={currentInstruction === 4 ? "grey" : "black"}
+                        size={15}
+                        color={currentInstruction === 4 ? "#828282" : "white"}
                     />
                 </TouchableOpacity>
             </View>
             <Button
                 enabled={currentInstruction === 4}
                 size="small"
-                label="Next (1/3)"
+                label="Film Video!"
                 onPress={onNextPress}
             />
         </View>
@@ -102,29 +148,62 @@ export default function Instructions({ onNextPress }: InstructionsProps) {
 
 const styles = StyleSheet.create({
     container: {
-        justifyContent: "center",
+        gap: 50,
         alignItems: "center",
+        flexGrow: 1,
     },
-    instructionContainer: {
-        marginHorizontal: 20,
-        marginBottom: 30,
-        width: "80%",
+    instructionView: {
+        gap: 20,
+        maxWidth: 400,
+        flexGrow: 1,
+        justifyContent: "space-between",
     },
-    subheader: {
+    instructionTitle: {
         color: "#FFF",
-        fontFamily: "Inter_700Bold",
-        fontSize: 20,
+        fontFamily: "Inter",
+        fontSize: 24,
+        fontWeight: "700",
     },
-    bodyText: {
+    instructionText: {
         color: "#FFF",
-        fontFamily: "Inter_400Regular",
-        fontSize: 18,
+        fontFamily: "Inter",
+        fontSize: 16,
+        fontWeight: "400",
     },
     navigationContainer: {
         flexDirection: "row",
-        width: 80,
-        justifyContent: "space-between",
-        marginVertical: 20
+        gap: 20,
+        alignItems: "center",
+        alignSelf: "center",
     },
-
+    navEnabled: {
+        borderRadius: 50,
+        backgroundColor: "#006EB8",
+        paddingHorizontal: 5,
+        paddingVertical: 4,
+    },
+    navDisabled: {
+        borderRadius: 50,
+        backgroundColor: "#4D4D4D",
+        paddingHorizontal: 5,
+        paddingVertical: 4,
+    },
+    indicatorContainer: {
+        flexDirection: "row",
+        gap: 20,
+        alignItems: "center",
+        alignContent: "center",
+    },
+    indicatorActive: {
+        height: 7,
+        width: 7,
+        backgroundColor: "#006EB8",
+        borderRadius: 7,
+    },
+    indicatorInactive: {
+        height: 7,
+        width: 7,
+        backgroundColor: "white",
+        borderRadius: 7,
+    },
 });

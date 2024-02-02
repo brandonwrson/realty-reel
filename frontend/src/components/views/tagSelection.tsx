@@ -58,19 +58,24 @@ const TagSelection: React.FC<TagSelectionProps> = ({ onNextPress }) => {
     };
 
     return (
-        <>
-            <Text style={styles.subheader}>
-                What Do You Want Your Video To Highlight?
-            </Text>
-            <View style={styles.container}>
-                {availableTags.map((tag) => (
-                    <Chip
-                        key={tag.label}
-                        label={tag.label}
-                        selected={formik.values.selectedTags.includes(tag.label)}
-                        onPress={() => handleChipToggle(tag.label)}
-                    />
-                ))}
+        <View style={styles.container}>
+            <View></View>
+            <View>
+                <Text style={styles.subheader}>
+                    What Do You Want Your Video To Highlight?
+                </Text>
+                <View style={styles.chipContainer}>
+                    {availableTags.map((tag) => (
+                        <Chip
+                            key={tag.label}
+                            label={tag.label}
+                            selected={formik.values.selectedTags.includes(
+                                tag.label
+                            )}
+                            onPress={() => handleChipToggle(tag.label)}
+                        />
+                    ))}
+                </View>
                 <Text style={styles.rowText}>
                     {formik.values.selectedTags.length} / 3 Selected
                 </Text>
@@ -79,42 +84,38 @@ const TagSelection: React.FC<TagSelectionProps> = ({ onNextPress }) => {
                         {formik.errors.selectedTags as string}
                     </Text>
                 ) : null}
-                <View style={styles.button}>
-                    <Button
-                        enabled={formik.isValid}
-                        label="Next (3/3)"
-                        size="small"
-                        onPress={formik.handleSubmit}
-                    ></Button>
-                </View>
             </View>
-        </>
+            <View>
+                <Button
+                    enabled={formik.isValid}
+                    label="Next"
+                    size="small"
+                    onPress={formik.handleSubmit}
+                ></Button>
+            </View>
+        </View>
     );
 };
 
 const styles = StyleSheet.create({
-    form: {
-        width: "90%",
+    container: {
+        flex: 1,
+        justifyContent: "space-between",
     },
     subheader: {
         color: "#FFF",
         fontFamily: "Inter_700Bold",
         fontSize: 20,
+        marginBottom: 20,
     },
-    container: {
+    chipContainer: {
         flexDirection: "row",
         flexWrap: "wrap",
         gap: 10,
         marginBottom: 10,
-        marginHorizontal: 10,
     },
     rowText: {
         color: "white",
-        marginBottom: 50,
-        marginHorizontal: 10,
-    },
-    button: {
-        marginTop: 70,
     },
 });
 

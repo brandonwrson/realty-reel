@@ -40,9 +40,7 @@ const Form: React.FC<FormProps> = ({ onNextPress }) => {
 
     return (
         <>
-            <Text style={styles.subheader}>
-                Tell us Abour Your Property:
-            </Text>
+            <Text style={styles.subheader}>Tell us Abour Your Property:</Text>
             <Formik
                 initialValues={{
                     AddressLn1: "",
@@ -161,7 +159,9 @@ const Form: React.FC<FormProps> = ({ onNextPress }) => {
                                     hint="12345"
                                     error={formik.errors.ZipCode}
                                     touched={formik.touched.ZipCode}
-                                    onChangeText={formik.handleChange("ZipCode")}
+                                    onChangeText={formik.handleChange(
+                                        "ZipCode"
+                                    )}
                                 ></TextInput>
                             </View>
                         </View>
@@ -170,7 +170,10 @@ const Form: React.FC<FormProps> = ({ onNextPress }) => {
                             required
                             hint="Sample Country"
                             items={[
-                                { label: "United States", value: "United States" },
+                                {
+                                    label: "United States",
+                                    value: "United States",
+                                },
                             ]}
                             error={formik.errors.Country}
                             touched={formik.touched.Country}
@@ -270,7 +273,7 @@ const Form: React.FC<FormProps> = ({ onNextPress }) => {
                         <Button
                             enabled={formik.isValid ? true : false}
                             size="big"
-                            label="Next (2/3)"
+                            label="Next"
                             onPress={formik.handleSubmit}
                         ></Button>
                     </View>
@@ -291,7 +294,6 @@ const styles = StyleSheet.create({
         flexDirection: "column",
         gap: 10,
         marginTop: 10,
-        width: "90%",
     },
     wrapper: {
         width: "100%",

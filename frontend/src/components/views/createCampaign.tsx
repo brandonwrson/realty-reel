@@ -31,7 +31,7 @@ const CreateCampaign = ({ onHomePagePress }: CreateCampaignProps) => {
     return (
         <>
             <View style={styles.container}>
-                <View style={styles.headerContainer}>
+                <View>
                     <Text style={styles.header}>{title}</Text>
                 </View>
                 {currentStep === 1 && (
@@ -44,24 +44,27 @@ const CreateCampaign = ({ onHomePagePress }: CreateCampaignProps) => {
                         }}
                     >
                         {(formik) => (
-                            <View style={styles.container}>
-                                <Text style={styles.subheader}>
-                                    Name Your New Campaign
-                                </Text>
-                                <TextInput
-                                    title="Campaign Name"
-                                    required
-                                    hint="Enter your campaign name"
-                                    error={formik.errors.campaignName}
-                                    touched={formik.touched.campaignName}
-                                    onChangeText={formik.handleChange(
-                                        "campaignName"
-                                    )}
-                                />
+                            <View style={styles.inputContainer}>
+                                <View></View>
+                                <View>
+                                    <Text style={styles.subheader}>
+                                        Name Your New Campaign
+                                    </Text>
+                                    <TextInput
+                                        title="Campaign Name"
+                                        required
+                                        hint="Enter your campaign name"
+                                        error={formik.errors.campaignName}
+                                        touched={formik.touched.campaignName}
+                                        onChangeText={formik.handleChange(
+                                            "campaignName"
+                                        )}
+                                    />
+                                </View>
                                 <Button
                                     enabled={formik.isValid && formik.dirty}
                                     size="small"
-                                    label="Next (1/3)"
+                                    label="Next"
                                     onPress={formik.handleSubmit}
                                 />
                             </View>
@@ -86,27 +89,27 @@ const CreateCampaign = ({ onHomePagePress }: CreateCampaignProps) => {
 };
 
 const styles = StyleSheet.create({
-    headerContainer: {
-        width: "90%",
-        marginBottom: 20,
-        alignItems: "center",
-    },
     container: {
-        width: "90%",
         gap: 20,
-        alignItems: "center",
+        marginVertical: 70,
+        paddingHorizontal: 20,
+        flex: 1,
+        width: "100%",
+    },
+    inputContainer: {
+        justifyContent: "space-between",
+        flexGrow: 1,
+        width: "100%",
     },
     subheader: {
         color: "#FFF",
         fontFamily: "Inter_700Bold",
         fontSize: 20,
-        marginHorizontal: 10,
     },
     header: {
         color: "#FFF",
         fontFamily: "Inter_800ExtraBold",
         fontSize: 30,
-        alignSelf: "center",
     },
 });
 

@@ -25,26 +25,30 @@ const HomePage = ({
 }: HomePageProps & { onNewCampaignPress: () => void }) => {
     return (
         <View style={styles.container}>
-            <Text style={styles.greeting}>Hi {firstName},</Text>
-            <Text style={styles.intro}>Lets Make A Promo Video!</Text>
-            {projects.length === 0 ? (
-                <Image source={houseImage} style={styles.houseImage} />
-            ) : (
-                projects.map((project, index) => (
-                    <View style={styles.projectContainer}>
-                        <ProjectThumbnail
-                            key={index}
-                            image={project.image}
-                            title={project.title}
-                            status={project.status}
-                            progress={project.progress}
-                        />
-                    </View>
-                ))
-            )}
-            <Text style={styles.placeholderText}>
-                Your projects will appear here.
-            </Text>
+            <View>
+                <Text style={styles.greeting}>Hi {firstName},</Text>
+                <Text style={styles.intro}>Lets Make A Promo Video!</Text>
+            </View>
+            <View>
+                {projects.length === 0 ? (
+                    <Image source={houseImage} style={styles.houseImage} />
+                ) : (
+                    projects.map((project, index) => (
+                        <View style={styles.projectContainer}>
+                            <ProjectThumbnail
+                                key={index}
+                                image={project.image}
+                                title={project.title}
+                                status={project.status}
+                                progress={project.progress}
+                            />
+                        </View>
+                    ))
+                )}
+                <Text style={styles.placeholderText}>
+                    Your projects will appear here.
+                </Text>
+            </View>
             <View>
                 <DashedButton
                     enabled={true}
@@ -63,6 +67,7 @@ const styles = StyleSheet.create({
         padding: 20,
         marginVertical: 70,
         marginHorizontal: 20,
+        justifyContent: "space-between",
     },
     greeting: {
         color: "#FFF",
