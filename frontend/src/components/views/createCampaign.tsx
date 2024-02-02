@@ -92,11 +92,15 @@ const styles = StyleSheet.create({
     container: {
         gap: 20,
         marginVertical: 70,
-        marginHorizontal: 20,
-        maxWidth: 600,
+        paddingHorizontal: 20,
         flex: 1,
+        width: "100%",
     },
-    inputContainer: { flexGrow: 1, justifyContent: "space-between   " },
+    inputContainer: {
+        justifyContent: "space-between",
+        flexGrow: 1,
+        width: "100%",
+    },
     subheader: {
         color: "#FFF",
         fontFamily: "Inter_700Bold",

@@ -150,7 +150,6 @@ const styles = StyleSheet.create({
     container: {
         gap: 50,
         alignItems: "center",
-        marginVertical: 40,
         flexGrow: 1,
     },
     instructionView: {

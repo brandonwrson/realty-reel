@@ -9,20 +9,21 @@ interface TagSelectionProps {
 
 const TakeVideo = ({ onNextPress }: TagSelectionProps) => {
     return (
-        <>
+        <View style={styles.container}>
             <Text style={styles.subheader}>Let’s film your property!</Text>
             <View>
-                <Button
-                    enabled
-                    label="Take A Video"
-                    size="small"
-                    onPress={onNextPress}
-                ></Button>
+                <View style={styles.buttonContainer}>
+                    <Button
+                        enabled
+                        label="Take A Video"
+                        size="small"
+                        onPress={onNextPress}
+                    ></Button>
+
+                    <VideoUpload></VideoUpload>
+                </View>
             </View>
-            <View style={styles.container}>
-                <VideoUpload></VideoUpload>
-            </View>
-        </>
+        </View>
     );
 };
 
@@ -33,6 +34,10 @@ const styles = StyleSheet.create({
         fontSize: 20,
     },
     container: {
+        justifyContent: "space-between",
+        flexGrow: 1,
+    },
+    buttonContainer: {
         flexDirection: "row",
         flexWrap: "wrap",
         gap: 10,

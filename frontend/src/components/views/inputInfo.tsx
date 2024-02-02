@@ -21,14 +21,11 @@ export default function InputInfo({
     };
 
     return (
-        <View>
-            <View></View>
-            <View>
-                {currentStep === 1 && <Form onNextPress={handleNextStep} />}
-                {currentStep === 2 && (
-                    <TagSelection onNextPress={onHomePagePress} />
-                )}
-            </View>
-        </View>
+        <>
+            {currentStep === 1 && <Form onNextPress={handleNextStep} />}
+            {currentStep === 2 && (
+                <TagSelection onNextPress={onHomePagePress} />
+            )}
+        </>
     );
 }

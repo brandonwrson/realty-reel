@@ -31,6 +31,7 @@ const exampleProjects: any = [
 export default function App() {
     const [currentStep, setCurrentStep] = useState(1);
     const [loggedIn, setLoggedIn] = useState(false);
+    const [loginPageHeight, setLoginPageHeight] = useState("100%");
 
     // Refs for animated values
     const loginOffset = useRef(new Animated.Value(0)).current;
@@ -54,14 +55,16 @@ export default function App() {
             Animated.timing(loginOffset, {
                 toValue: loginToValue,
                 duration: 500,
-                useNativeDriver: true,
+                useNativeDriver: false,
             }),
             Animated.timing(homeOffset, {
                 toValue: homeToValue,
                 duration: 500,
                 useNativeDriver: true,
             }),
-        ]).start();
+        ]).start(() => {
+            setLoginPageHeight(loggedIn ? "100%" : "0%");
+        });
 
         setLoggedIn(!loggedIn);
     };
@@ -86,7 +89,7 @@ export default function App() {
         <View style={styles.container}>
             <Animated.View
                 style={[
-                    styles.pageContainer,
+                    styles.loginContainer,
                     { transform: [{ translateY: loginOffset }] },
                 ]}
             >
@@ -118,16 +121,19 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: "#1E2430",
         overflow: "hidden",
+        flexGrow: 1,
+        alignItems: "center",
     },
-    pageContainer: {
+    loginContainer: {
         ...StyleSheet.absoluteFillObject,
         justifyContent: "center",
         overflow: "hidden",
     },
-    navigationContainer: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        width: "100%",
-        padding: 10,
+    pageContainer: {
+        justifyContent: "center",
+        overflow: "hidden",
+        alignItems: "center",
+        flexGrow: 1,
+        maxWidth: 800,
     },
 });
