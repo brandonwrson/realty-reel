@@ -5,6 +5,7 @@ import os
 from flask import Flask
 import json
 from moviepy.editor import *
+import moviepy.video.fx.all as vfx
 
 
 from flask import (
@@ -142,6 +143,11 @@ def videoEdit(clips, local_dir):
     if video.rotation == 90:
         video = video.resize(video.size[::-1])
         video.rotation = 0
+
+    elif video.rotation == 0:
+        resolution = video.size
+        print(resolution)
+        video = vfx.crop(video, x1=(resolution[0]-(resolution[0]*(9/16)))/2, y1=0, width=resolution[1]*(9/16), height=resolution[1])
 
     # Add clips to list of subclips
     subclips = []
