@@ -5,6 +5,7 @@ import os
 from flask import Flask
 import json
 from moviepy.editor import *
+import moviepy.video.fx.all as vfx
 
 
 from flask import (
@@ -38,20 +39,36 @@ def parseJSON(data, userTags):
     for x in clips:
         print(x)
 
+     # Hardcoded number of bedrooms/bathrooms, replace with input from frontend
+    num_bed = 2
+    num_bath = 2
+
+    # Sort clips by Longest -> Shortest
+    clips.sort(key=lambda x: x[1]-x[2])
+
+    # Get the longest clips of each tag
+    # Also gets the top x number of clips for bedrooms and bathrooms 
     longest_clips = []
     for x in userTags:
-        maxClipRuntime = 0
-        maxClipIndex = 0
-        tagFound = False
-        for i in range(len(clips)):
-            if x == clips[i][0]:
-                tagFound = True
-                clipRuntime = clips[i][2]-clips[i][1]
-                if maxClipRuntime < clipRuntime:
-                    maxClipRuntime = clipRuntime
-                    maxClipIndex = i
-        if tagFound == True:
-            longest_clips.append(clips[maxClipIndex])
+        num_loops = 1
+        start_index = 0
+        
+        # Sets the number of longest clips we need to grab per tag
+        if x == "Bedroom": 
+            num_loops = num_bed
+        elif x == "Bathroom":
+            num_loops = num_bath
+
+        # Finds the longest clips we need per tag
+        for i in range(0,num_loops):
+            for j in range(start_index,len(clips)):
+                if clips[j][0] == x:
+                    longest_clips.append(clips[j])
+            
+                    # Bumps the starting index past the longest clip
+                    # so we can find the second-longest etc etc
+                    start_index = j+1
+                    break
 
     # Order clips in order they appear in video
     longest_clips.sort(key=lambda longest_clips: longest_clips[1])
@@ -126,6 +143,11 @@ def videoEdit(clips, local_dir):
     if video.rotation == 90:
         video = video.resize(video.size[::-1])
         video.rotation = 0
+
+    elif video.rotation == 0:
+        resolution = video.size
+        print(resolution)
+        video = vfx.crop(video, x1=(resolution[0]-(resolution[0]*(9/16)))/2, y1=0, width=resolution[1]*(9/16), height=resolution[1])
 
     # Add clips to list of subclips
     subclips = []
