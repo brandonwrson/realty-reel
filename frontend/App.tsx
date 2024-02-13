@@ -1,8 +1,9 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { StyleSheet, View, Animated, Dimensions, Text } from "react-native";
 import HomePage from "./src/components/views/homePage";
 import CreateCampaign from "./src/components/views/createCampaign";
 import LoginPage from "./src/components/views/loginPage";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const screenHeight = Dimensions.get("window").height; // Get the screen height
 import {
@@ -44,6 +45,17 @@ export default function App() {
     const goToHomePage = () => {
         setCurrentStep(1);
     };
+
+    useEffect(() => {
+        const asyncWrap = async () => {
+           const value = await AsyncStorage.getItem('isLoggedIn');
+           if (value !== null) {
+            setLoggedIn(JSON.parse(value));
+          }
+        }
+        asyncWrap();
+    }, []);
+
 
     const toggleLoggedIn = () => {
         // Determine the direction of the animation based on the logged-in state
@@ -87,24 +99,12 @@ export default function App() {
 
     return (
         <View style={styles.container}>
-            {loginPageVisibility && (
-                <Animated.View
-                    style={[
-                        styles.loginContainer,
-                        {
-                            transform: [{ translateY: loginOffset }],
-                        },
-                    ]}
-                >
-                    <LoginPage toggleLoggedIn={toggleLoggedIn} />
-                </Animated.View>
-            )}
-            <Animated.View
-                style={[
-                    styles.pageContainer,
-                    { transform: [{ translateY: homeOffset }] },
-                ]}
-            >
+            {!loggedIn ? (
+                <LoginPage 
+                    toggleLoggedIn={toggleLoggedIn} 
+                />
+            ) : (
+            <>
                 {currentStep === 1 && (
                     <HomePage
                         firstName="Jacob"
@@ -115,7 +115,8 @@ export default function App() {
                 {currentStep === 2 && (
                     <CreateCampaign onHomePagePress={goToHomePage} />
                 )}
-            </Animated.View>
+            </>
+            )}
         </View>
     );
 }

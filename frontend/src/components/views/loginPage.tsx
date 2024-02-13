@@ -9,6 +9,8 @@ import {
 import Svg, { Path } from "react-native-svg";
 import LinearGradient from "react-native-linear-gradient";
 import { signin } from "../../utils/api/auth";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
 
 const LoginBackground = require("../../../assets/LoginBackground.png");
 
@@ -17,6 +19,20 @@ interface LoginPageProps {
 }
 
 const LoginPage: React.FC<LoginPageProps> = ({ toggleLoggedIn }) => {
+    const handleLogin = async () => {
+        // Perform your Google OAuth login logic here
+        signin("google");
+
+        toggleLoggedIn();
+        
+        // Store the updated authentication state
+        try {
+          await AsyncStorage.setItem('isLoggedIn', 'true');
+        } catch (error) {
+          console.error('Error storing authentication state:', error);
+        }
+      };
+
     return (
         <View style={styles.container}>
             <ImageBackground
@@ -52,8 +68,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ toggleLoggedIn }) => {
                 <TouchableOpacity
                     style={styles.loginButton}
                     onPress={() => {
-                        signin("FIXME");
-                        toggleLoggedIn();
+                        handleLogin();
                     }}
                 >
                     <Text style={styles.loginButtonText}>Log In</Text>

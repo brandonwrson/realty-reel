@@ -2,13 +2,14 @@ import { API_BASE_URL } from "./api";
 import axios from "axios";
 
 const apiService = axios.create({
-    baseURL: API_BASE_URL,
+    baseURL: API_BASE_URL + "/api",
 });
 
 export const signin = async (provider: string) => {
     try {
         console.log("Signin In");
-        const response = await apiService.get("/auth/${provider}");
+        window.open("http://localhost:5000/api/auth/google", "_self")
+        const response = await apiService.get(`/auth/${provider}`);
         return response.data;
     } catch (error) {
         throw error;
@@ -18,7 +19,7 @@ export const signin = async (provider: string) => {
 export const signinCallback = async (provider: string) => {
     try {
         console.log("Signin In With Callback");
-        const response = await apiService.get("/auth/${provider}");
+        const response = await apiService.get(`/auth/${provider}`);
         return response.data;
     } catch (error) {
         throw error;

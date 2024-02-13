@@ -23,7 +23,8 @@ class Authenticate(Resource):
     def oauth2_authorize(self, provider):
 
         if not current_user.is_anonymous:
-            return redirect(url_for('index'))
+            return redirect("http://localhost:19006")
+            # return redirect(url_for('index'))
 
         provider_data = current_app.config['OAUTH2_PROVIDERS'].get(provider)
         if provider_data is None:
@@ -119,7 +120,8 @@ class Callback(Resource):
 
         # log the user in
         login_user(user)
-        return redirect(url_for('index'))
+        return redirect("http://localhost:19006")
+        # return redirect(url_for('index'))
 
 def load_logged_in_user():
     user_id = session.get('user_id')
