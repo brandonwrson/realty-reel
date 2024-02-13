@@ -17,8 +17,10 @@ from app.endpoints.auth import load_logged_in_user
                         'sqrfoot' : 'Square Footage', 'rent' : 'Rent', 'desc' : 'Description'})
 class ProjCreate(Resource):
     def post(self):
-        load_logged_in_user() #TODO eventually remove this, should be happening on every request
-        userId = session.get('user_id')
+        user = g.user
+
+        userId = user.user_id
+
         #TODO eventually do some kind of authentication here
         if userId is None:
             userId = 999

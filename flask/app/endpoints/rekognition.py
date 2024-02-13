@@ -24,7 +24,7 @@ class GetVideoLabelsResource(Resource):
         if upload is None:
             return {'message': 'Error raw_id not found'}, 404
         
-        edit_video(upload)
+        edit_video(upload) # THIS BREAKS STUFF, WHY IS THIS HERE DEPRICATED?
         
         out = {'message': 'Video edited successfully'}
         
