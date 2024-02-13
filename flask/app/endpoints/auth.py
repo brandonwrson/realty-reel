@@ -152,6 +152,15 @@ class Logout(Resource):
         return {'message' : 'Logged out'}
     
 
+#Return the user's information    
+@auth_ns.route('/user')
+class UserResource(Resource):
+    def get(self):
+        if current_user.is_anonymous:
+            return {'message' : 'User not logged in'}
+        return {'name' : current_user.name, 'email' : current_user.email, 'user_id' : current_user.user_id}
+    
+
 
     
 
