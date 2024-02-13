@@ -113,13 +113,25 @@ def parseJSON(data, userTags):
             if (length > targetClipRuntime):
                 x[2] = x[2] - ((length - targetClipRuntime) / 2)
                 x[1] = x[1] + ((length - targetClipRuntime) / 2)
-                        
+
+    # Mark non-tagged clips for speed up
+    all_clips = []
+    for i in range(0,len(longest_clips)):
+        if i == 0:
+            #if longest_clips[i][1] < 20000:
+            all_clips.append(("Speed",0,longest_clips[i][1]))
+            all_clips.append(longest_clips[i])
+        else:
+            #if longest_clips[i][1] - longest_clips[i-1][2] < 20000:
+            all_clips.append(("Speed",longest_clips[i-1][2],longest_clips[i][1]))
+            all_clips.append(longest_clips[i])
+
     # Print final clips
     print("--- Final Timestamps ---")
-    for x in longest_clips:
+    for x in all_clips:
         print(x)
 
-    return longest_clips    
+    return all_clips    
 
 def videoEdit(clips, local_dir):
 
@@ -152,7 +164,12 @@ def videoEdit(clips, local_dir):
     # Add clips to list of subclips
     subclips = []
     for x in clips:
-        subclips.append(video.subclip(x[1] / 1000,x[2] / 1000)) # converts ms to s rounded down
+        if x[0] == "Speed":
+            temp_clip = video.subclip(x[1] / 1000,x[2] / 1000)
+            temp_clip = temp_clip.fx(vfx.speedx, 8.0)
+            subclips.append(temp_clip)
+        else:
+            subclips.append(video.subclip(x[1] / 1000,x[2] / 1000)) # converts ms to s rounded down
 
     """
     print("TEST")
