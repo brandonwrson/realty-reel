@@ -7,9 +7,10 @@ import { uploadVideo } from "../../utils/api/upload";
 
 interface VideoUploadProps {
     projectId: string;
+    onNextPress: () => void;
 }
 
-const VideoUpload: React.FC<VideoUploadProps> = ({ projectId }) => {
+const VideoUpload: React.FC<VideoUploadProps> = ({ projectId, onNextPress }) => {
     const [uploading, setUploading] = useState(false);
     const [downloadUrl, setDownloadUrl] = useState("");
     const [uploadError, setUploadError] = useState(false);
@@ -28,6 +29,7 @@ const VideoUpload: React.FC<VideoUploadProps> = ({ projectId }) => {
             setUploadError(false);
 
             if (!result.canceled) {
+                onNextPress();
                 await uploadVideo(projectId, result.assets[0].uri);
                 setUploading(false);
             }

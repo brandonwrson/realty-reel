@@ -4,12 +4,14 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import Chip from "../input/chip/Chip";
 import Button from "../input/buttons/Button";
+import { editVideo } from "../../utils/api/execute";
 
 interface TagSelectionProps {
+    projectId: string;
     onNextPress: () => void;
 }
 
-const TagSelection: React.FC<TagSelectionProps> = ({ onNextPress }) => {
+const TagSelection: React.FC<TagSelectionProps> = ({ projectId, onNextPress }) => {
     const validationSchema = Yup.object({
         selectedTags: Yup.array()
             .of(Yup.string())
@@ -42,7 +44,13 @@ const TagSelection: React.FC<TagSelectionProps> = ({ onNextPress }) => {
         validationSchema,
         onSubmit: (values: any) => {
             console.log(values);
-            onNextPress();
+            //onNextPress();
+            try {
+                const tagsQueryString = values.selectedTags.map((tag: string) => encodeURIComponent(tag)).join(',');
+                editVideo(projectId, tagsQueryString);
+              } catch (error) {
+                console.error('Error submitting form:', error);
+              }
         },
     });
 

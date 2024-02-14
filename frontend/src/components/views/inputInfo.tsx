@@ -26,7 +26,7 @@ export default function InputInfo({
         <>
             {currentStep === 1 && <Form projectId={projectId} onNextPress={handleNextStep} />}
             {currentStep === 2 && (
-                <TagSelection onNextPress={onHomePagePress} />
+                <TagSelection projectId={projectId} onNextPress={onHomePagePress} />
             )}
         </>
     );

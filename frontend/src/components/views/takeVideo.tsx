@@ -23,6 +23,7 @@ const TakeVideo = ({ projectId, onNextPress }: TakeVideoProps) => {
 
                     <VideoUpload 
                         projectId={projectId}
+                        onNextPress={onNextPress}
                     />
                 </View>
             </View>

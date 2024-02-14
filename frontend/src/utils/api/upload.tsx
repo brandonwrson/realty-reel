@@ -25,6 +25,7 @@ export const uploadVideo = async (projectId: string, uri: string) => {
             formData.append("file", file);
 
             const response = await apiService.put(`/upload/${projectId}`, formData);
+            return response.data;
         }
         else if (Platform.OS === 'ios' || Platform.OS === 'android') {
             const response = await FileSystem.uploadAsync(
