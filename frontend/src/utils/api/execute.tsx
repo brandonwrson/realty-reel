@@ -21,4 +21,3 @@ export const editVideo = async (project_id: string, tags: string) => {
         throw error;
     }
 };
-
