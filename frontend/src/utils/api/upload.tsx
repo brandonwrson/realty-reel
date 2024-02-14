@@ -13,7 +13,7 @@ const fetchVideoFromUri = async (uri: string) => {
     return blob;
 };
 
-export const uploadVideo = async (uri: string) => {
+export const uploadVideo = async (projectId: string, uri: string) => {
     try {
         if (Platform.OS === 'web') {
             console.log("Uploading Video");
@@ -24,11 +24,11 @@ export const uploadVideo = async (uri: string) => {
             const formData = new FormData();
             formData.append("file", file);
 
-            const response = await apiService.put("/upload", formData);
+            const response = await apiService.put(`/upload/${projectId}`, formData);
         }
         else if (Platform.OS === 'ios' || Platform.OS === 'android') {
             const response = await FileSystem.uploadAsync(
-                API_BASE_URL + "/api/raw/upload",
+                API_BASE_URL + `/api/raw/upload/${projectId}`,
                 uri, {
                     fieldName: "file",
                     httpMethod: "PUT",

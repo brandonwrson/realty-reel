@@ -6,12 +6,31 @@ import TextInput from "../input/text/TextInput";
 import TextArea from "../input/textarea/TextArea";
 import Select from "../input/select/Select";
 import Button from "../input/buttons/Button";
+import { updateProject, ProjectData} from "../../utils/api/projects";
 
 interface FormProps {
+    projectId: string;
     onNextPress: () => void;
 }
 
-const Form: React.FC<FormProps> = ({ onNextPress }) => {
+const mapFormikValuesToProjectData = (formikValues: any): ProjectData => {
+    return {
+        address1: formikValues.AddressLn1,
+        address2: formikValues.AddressLn2,
+        city: formikValues.City,
+        state: formikValues.State,
+        zip: formikValues.ZipCode,
+        country: formikValues.Country,
+        housetype: formikValues.HousingType,
+        numbeds: formikValues.Beds,
+        numbath: formikValues.Baths,
+        sqrfoot: formikValues.SquareFootage,
+        rent: formikValues.Rent,
+        desc: formikValues.Features,
+    };
+};
+
+const Form: React.FC<FormProps> = ({ projectId, onNextPress }) => {
     const validationSchema = Yup.object({
         AddressLn1: Yup.string().required("Address Line 1 is required"),
         AddressLn2: Yup.string(),
@@ -59,6 +78,7 @@ const Form: React.FC<FormProps> = ({ onNextPress }) => {
                 validationSchema={validationSchema}
                 onSubmit={(values: any) => {
                     console.log(values);
+                    updateProject(projectId, mapFormikValuesToProjectData(values));
                     onNextPress();
                 }}
             >

@@ -7,6 +7,7 @@ import * as Yup from "yup";
 import Instructions from "./instructions";
 import InputInfo from "./inputInfo";
 import TakeVideo from "./takeVideo";
+import { createProject, ProjectData } from "../../utils/api/projects";
 
 // Define the validation schema for the first step
 const campaignSchema = Yup.object().shape({
@@ -23,9 +24,23 @@ interface CreateCampaignProps {
 const CreateCampaign = ({ onHomePagePress }: CreateCampaignProps) => {
     const [title, setTitle] = useState("My Campaign");
     const [currentStep, setCurrentStep] = useState(1);
+    const [projectId, setProjectId] = useState("");
 
     const handleNextStep = () => {
         setCurrentStep(currentStep + 1);
+    };
+
+    const handleInitialProjectCreation = async () => {
+        try {
+            // Call createProject with no values to retrieve project ID
+            const projectResponse = await createProject();
+            const { message, proj_id, user_id } = projectResponse;
+            setProjectId(proj_id);
+            console.log("Project Id:", proj_id);
+        } catch (error) {
+            console.error("Error creating initial project:", error);
+            // Handle error as needed
+        }
     };
 
     return (
@@ -40,6 +55,7 @@ const CreateCampaign = ({ onHomePagePress }: CreateCampaignProps) => {
                         validationSchema={campaignSchema}
                         onSubmit={(values) => {
                             setTitle(values.campaignName);
+                            handleInitialProjectCreation();
                             handleNextStep();
                         }}
                     >
@@ -75,10 +91,11 @@ const CreateCampaign = ({ onHomePagePress }: CreateCampaignProps) => {
                     <Instructions onNextPress={handleNextStep} />
                 )}
                 {currentStep === 3 && (
-                    <TakeVideo onNextPress={handleNextStep} />
+                    <TakeVideo projectId={projectId} onNextPress={handleNextStep} />
                 )}
                 {currentStep === 4 && (
                     <InputInfo
+                        projectId={projectId}
                         onNextPress={handleNextStep}
                         onHomePagePress={onHomePagePress}
                     />
