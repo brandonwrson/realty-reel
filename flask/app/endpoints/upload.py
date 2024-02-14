@@ -7,7 +7,7 @@ from werkzeug.datastructures import FileStorage
 
 from app.namespaces import upload_ns
 from app.ext.db import db_session
-from app.models import Raw
+from app.models import Raw, Project
 from app.helpers.extensions import VIDEO_EXT, IMAGE_EXT, GIF_EXT
 from app.controllers.file_controller import save_file, delete_file
 
@@ -19,11 +19,11 @@ def allowed_file(filename):
 file_upload = upload_ns.parser()
 file_upload.add_argument('file', type=FileStorage, location='files', required=True, help='File to be uploaded')
 
-@upload_ns.route('/upload')
+@upload_ns.route('/upload/<project_id>')
 class Upload(Resource):
     
     @upload_ns.expect(file_upload)
-    def put(self):
+    def put(self, project_id):
         args = file_upload.parse_args()
         file = args['file']
         if file.filename == '':
@@ -40,7 +40,20 @@ class Upload(Resource):
         if upload is None:
             return {'message' : 'Error uploading file!'}, 500
         
-        return upload.json(), 200
+        upload.raw_id
+        project = Project.query.filter_by(proj_id=project_id).first()
+        if (project is None):
+            return {'message' : f'Project {id} not found!'}, 404
+        elif(project.user_id != user.id):
+            return {'message' : 'Not authorized!'}, 401
+        else:
+            project.raw_id= upload.raw_id
+            db_session.commit() 
+            return make_response({'message' : 'Success!', 
+                            'id' : project.proj_id,
+                            'user_id' : project.user_id,
+                            'raw_id' : project.raw_id,
+                            }, 201)
     
 @upload_ns.route('/getId/<upload_id>')
 class GetRaw(Resource):

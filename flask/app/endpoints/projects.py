@@ -18,7 +18,6 @@ from app.endpoints.auth import load_logged_in_user
 class ProjCreate(Resource):
     def post(self):
         user = g.user
-
         userId = user.user_id
 
         #TODO eventually do some kind of authentication here
@@ -68,8 +67,9 @@ class ProjCreate(Resource):
 @proj_ns.doc(params={'proj_id' : 'Project ID', 'raw_id' : 'Raw ID'})
 class ProjAddRaw(Resource):
     def put(self):
-        load_logged_in_user()
-        userId = session.get('user_id')
+        user = g.user
+        userId = user.user_id
+        
         if userId is None:
             userId = 999
             return {'message' : 'Not Authorized!'}, 401
@@ -101,8 +101,9 @@ class ProjAddRaw(Resource):
                         'sqrfoot' : 'Square Footage', 'rent' : 'Rent', 'desc' : 'Description'})
 class ProjUpdate(Resource):
     def put(self):
-        load_logged_in_user() #TODO eventually remove this, should be happening on every request
-        userId = session.get('user_id')
+        user = g.user
+        userId = user.user_id
+        
         #TODO eventually do some kind of authentication here
         if userId is None:
             userId = 999
@@ -163,12 +164,12 @@ class ProjUpdate(Resource):
 @proj_ns.doc(params={'proj_id' : 'Project ID'})
 class ProjGetter(Resource):
     def get(self):
-        load_logged_in_user() #TODO eventually remove this, should be happening on every request
-        #TODO eventually do some kind of authentication here to ensure ownership of project
+        user = g.user
+        userId = user.user_id
+    
         proj_id = request.args.get('proj_id') 
 
-        userId = session.get('user_id')
-            #TODO eventually do some kind of authentication here
+        #TODO eventually do some kind of authentication here
         if userId is None:
             userId = 999
             return {'message' : 'Not Authorized!'}, 401
@@ -200,12 +201,11 @@ class ProjGetter(Resource):
 @proj_ns.doc(params={'proj_id' : 'Project ID'})
 class ProjDelete(Resource):
     def delete(self):
-        load_logged_in_user() #TODO eventually remove this, should be happening on every request
-        #TODO eventually do some kind of authentication here to ensure ownership of project
+        user = g.user
+        userId = user.user_id
         proj_id = request.args.get('proj_id') 
 
-        userId = session.get('user_id')
-            #TODO eventually do some kind of authentication here
+        #TODO eventually do some kind of authentication here
         if userId is None:
             userId = 999
             return {'message' : 'Not Authorized!'}, 401
@@ -224,8 +224,8 @@ class ProjDelete(Resource):
 @proj_ns.route('/getAll')
 class ProjGetAll(Resource):
     def get(self):
-        load_logged_in_user() #TODO eventually remove this, should be happening on every request
-        userId = session.get('user_id')
+        user = g.user
+        userId = user.user_id
             
         if userId is None:
             userId = 999
