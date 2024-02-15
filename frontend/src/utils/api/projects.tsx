@@ -2,10 +2,10 @@ import { API_BASE_URL } from "./api";
 import axios from "axios";
 
 const apiService = axios.create({
-    baseURL: API_BASE_URL + "/projects",
+    baseURL: API_BASE_URL + "/api/projects",
 });
 
-type ProjectData = {
+export type ProjectData = {
     address1: string;
     address2: string;
     city: string;
@@ -15,15 +15,15 @@ type ProjectData = {
     housetype: string;
     numbeds: string;
     numbath: string;
-    sqfoot: string;
+    sqrfoot: string;
     rent: string;
     desc: string;
 };
 
-export const createProject = async (projectData: ProjectData) => {
+export const createProject = async () => {
     try {
         console.log("Creating Project");
-        const response = await apiService.post("/create", projectData);
+        const response = await apiService.post("/create");
         return response.data;
     } catch (error) {
         console.error("Error creating project:", error);
@@ -51,10 +51,26 @@ export const getProject = async (id: string) => {
     }
 };
 
-export const updateProject = async (projectData: ProjectData) => {
+export const updateProject = async (projectId: string, projectData: ProjectData) => {
     try {
         console.log("Updating Project");
-        const response = await apiService.put("/update", projectData);
+        const queryParams = new URLSearchParams({
+            proj_id: projectId,
+            address1: projectData.address1,
+            address2: projectData.address2,
+            city: projectData.city,
+            state: projectData.state,
+            zip: projectData.zip,
+            country: projectData.country,
+            housetype: projectData.housetype,
+            numbeds: projectData.numbeds,
+            numbath: projectData.numbath,
+            sqrfoot: projectData.sqrfoot,
+            rent: projectData.rent,
+            desc: projectData.desc,
+        });
+
+        const response = await apiService.put(`/update?${queryParams}`);
         return response.data;
     } catch (error) {
         throw error;

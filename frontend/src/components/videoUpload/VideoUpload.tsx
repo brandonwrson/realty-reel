@@ -3,10 +3,14 @@ import { View, StyleSheet, ActivityIndicator, Alert } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import Button from "../input/buttons/Button";
 import Icon from "react-native-vector-icons/FontAwesome";
-import * as FileSystem from 'expo-file-system';
 import { uploadVideo } from "../../utils/api/upload";
 
-const VideoUpload: React.FC = () => {
+interface VideoUploadProps {
+    projectId: string;
+    onNextPress: () => void;
+}
+
+const VideoUpload: React.FC<VideoUploadProps> = ({ projectId, onNextPress }) => {
     const [uploading, setUploading] = useState(false);
     const [downloadUrl, setDownloadUrl] = useState("");
     const [uploadError, setUploadError] = useState(false);
@@ -25,7 +29,8 @@ const VideoUpload: React.FC = () => {
             setUploadError(false);
 
             if (!result.canceled) {
-                await uploadVideo(result.assets[0].uri);
+                onNextPress();
+                await uploadVideo(projectId, result.assets[0].uri);
                 setUploading(false);
             }
         } catch (error) {

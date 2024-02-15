@@ -1,15 +1,19 @@
-import React from "react";
+import React, { useState } from "react";
 import { StyleSheet, View, Text } from "react-native";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import Chip from "../input/chip/Chip";
 import Button from "../input/buttons/Button";
+import { editVideo } from "../../utils/api/execute";
 
 interface TagSelectionProps {
+    projectId: string;
     onNextPress: () => void;
 }
 
-const TagSelection: React.FC<TagSelectionProps> = ({ onNextPress }) => {
+const TagSelection: React.FC<TagSelectionProps> = ({ projectId, onNextPress }) => {
+    const [downloadUrl, setDownloadUrl] = useState("");
+
     const validationSchema = Yup.object({
         selectedTags: Yup.array()
             .of(Yup.string())
@@ -40,9 +44,15 @@ const TagSelection: React.FC<TagSelectionProps> = ({ onNextPress }) => {
             selectedTags: [],
         },
         validationSchema,
-        onSubmit: (values: any) => {
+        onSubmit: async (values: any) => {
             console.log(values);
             onNextPress();
+            try {
+                const tagsQueryString = values.selectedTags.map((tag: string) => encodeURIComponent(tag)).join(',');
+                const response = await editVideo(projectId, tagsQueryString);
+              } catch (error) {
+                console.error('Error editing video:', error);
+              }
         },
     });
 

@@ -4,11 +4,13 @@ import Form from "./form";
 import TagSelection from "./tagSelection";
 
 interface InputInfoProps {
+    projectId: string;
     onNextPress: () => void;
     onHomePagePress: () => void;
 }
 
 export default function InputInfo({
+    projectId, 
     onNextPress,
     onHomePagePress,
 }: InputInfoProps) {
@@ -22,9 +24,9 @@ export default function InputInfo({
 
     return (
         <>
-            {currentStep === 1 && <Form onNextPress={handleNextStep} />}
+            {currentStep === 1 && <Form projectId={projectId} onNextPress={handleNextStep} />}
             {currentStep === 2 && (
-                <TagSelection onNextPress={onHomePagePress} />
+                <TagSelection projectId={projectId} onNextPress={onHomePagePress} />
             )}
         </>
     );

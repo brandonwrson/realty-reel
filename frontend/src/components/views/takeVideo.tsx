@@ -3,11 +3,12 @@ import { StyleSheet, View, Text } from "react-native";
 import Button from "../input/buttons/Button";
 import VideoUpload from "../videoUpload/VideoUpload";
 
-interface TagSelectionProps {
+interface TakeVideoProps {
+    projectId: string;
     onNextPress: () => void;
 }
 
-const TakeVideo = ({ onNextPress }: TagSelectionProps) => {
+const TakeVideo = ({ projectId, onNextPress }: TakeVideoProps) => {
     return (
         <View style={styles.container}>
             <Text style={styles.subheader}>Let’s film your property!</Text>
@@ -20,7 +21,10 @@ const TakeVideo = ({ onNextPress }: TagSelectionProps) => {
                         onPress={onNextPress}
                     ></Button>
 
-                    <VideoUpload></VideoUpload>
+                    <VideoUpload 
+                        projectId={projectId}
+                        onNextPress={onNextPress}
+                    />
                 </View>
             </View>
         </View>
