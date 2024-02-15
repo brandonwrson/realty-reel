@@ -4,6 +4,7 @@ import * as ImagePicker from "expo-image-picker";
 import Button from "../input/buttons/Button";
 import Icon from "react-native-vector-icons/FontAwesome";
 import { uploadVideo } from "../../utils/api/upload";
+import { useUploadContext } from "../../contexts/UploadContext";
 
 interface VideoUploadProps {
     projectId: string;
@@ -11,7 +12,7 @@ interface VideoUploadProps {
 }
 
 const VideoUpload: React.FC<VideoUploadProps> = ({ projectId, onNextPress }) => {
-    const [uploading, setUploading] = useState(false);
+    const { uploading, setUploading } = useUploadContext();
     const [downloadUrl, setDownloadUrl] = useState("");
     const [uploadError, setUploadError] = useState(false);
 
@@ -25,18 +26,20 @@ const VideoUpload: React.FC<VideoUploadProps> = ({ projectId, onNextPress }) => 
                 base64: true,
             });
 
-            setUploading(true);
+            setUploading(true); 
             setUploadError(false);
 
             if (!result.canceled) {
                 onNextPress();
                 await uploadVideo(projectId, result.assets[0].uri);
-                setUploading(false);
             }
         } catch (error) {
             setUploadError(true);
             console.error(error);
             Alert.alert("Error", "An error occurred while picking the video.");
+            setUploading(false); 
+        } finally {
+            setUploading(false); 
         }
     };
 

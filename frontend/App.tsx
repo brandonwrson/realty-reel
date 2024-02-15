@@ -3,6 +3,7 @@ import { StyleSheet, View, Animated, Dimensions, Text } from "react-native";
 import HomePage from "./src/components/views/homePage";
 import CreateCampaign from "./src/components/views/createCampaign";
 import LoginPage from "./src/components/views/loginPage";
+import { UploadProvider } from "./src/contexts/UploadContext";
 
 const screenHeight = Dimensions.get("window").height; // Get the screen height
 import {
@@ -113,7 +114,9 @@ export default function App() {
                     />
                 )}
                 {currentStep === 2 && (
-                    <CreateCampaign onHomePagePress={goToHomePage} />
+                    <UploadProvider>
+                        <CreateCampaign onHomePagePress={goToHomePage} />
+                    </UploadProvider>
                 )}
             </Animated.View>
         </View>

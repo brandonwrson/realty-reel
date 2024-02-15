@@ -1,10 +1,11 @@
 import React, { useState } from "react";
-import { StyleSheet, View, Text } from "react-native";
+import { StyleSheet, View, Text, ActivityIndicator } from "react-native";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import Chip from "../input/chip/Chip";
 import Button from "../input/buttons/Button";
 import { editVideo } from "../../utils/api/execute";
+import { useUploadContext } from "../../contexts/UploadContext";
 
 interface TagSelectionProps {
     projectId: string;
@@ -67,8 +68,16 @@ const TagSelection: React.FC<TagSelectionProps> = ({ projectId, onNextPress }) =
         );
     };
 
+    const { uploading } = useUploadContext();
+
     return (
         <View style={styles.container}>
+            {uploading && (
+                <View style={styles.overlay}>
+                    <ActivityIndicator size="large" />
+                    <Text style={styles.loadingText}>Uploading Video...</Text>
+                </View>
+            )}
             <View></View>
             <View>
                 <Text style={styles.subheader}>
@@ -126,6 +135,16 @@ const styles = StyleSheet.create({
     },
     rowText: {
         color: "white",
+    },
+    overlay: {
+        alignItems: "center",
+        margin: 10
+    },
+    loadingText: {
+        color: "#FFF",
+        margin: 10,
+        fontSize: 20,
+        fontFamily: "Inter_600SemiBold",
     },
 });
 
