@@ -1,11 +1,12 @@
 import React from "react";
-import { StyleSheet, View, Text, ActivityIndicator } from "react-native";
+import { StyleSheet, View, Text } from "react-native";
 import { Formik } from "formik";
 import * as Yup from "yup";
 import TextInput from "../input/text/TextInput";
 import TextArea from "../input/textarea/TextArea";
 import Select from "../input/select/Select";
 import Button from "../input/buttons/Button";
+import LoadingIndicator from "../loadingIndicator/LoadingIndicator";
 import { updateProject, ProjectData} from "../../utils/api/projects";
 import { useUploadContext } from "../../contexts/UploadContext";
 
@@ -63,10 +64,9 @@ const Form: React.FC<FormProps> = ({ projectId, onNextPress }) => {
     return (
         <>
             {uploading && (
-                <View style={styles.overlay}>
-                    <ActivityIndicator size="large" />
-                    <Text style={styles.loadingText}>Uploading Video...</Text>
-                </View>
+                <LoadingIndicator
+                    text="Uploading Video..."
+                />
             )}
             <Text style={styles.subheader}>Tell us Abour Your Property:</Text>
             <Formik
@@ -333,16 +333,6 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         gap: 20,
         flex: 1, // Set flex to 1 to take up half of the available space
-    },
-    overlay: {
-        alignItems: "center",
-        margin: 10
-    },
-    loadingText: {
-        color: "#FFF",
-        margin: 10,
-        fontSize: 20,
-        fontFamily: "Inter_600SemiBold",
     },
 });
 

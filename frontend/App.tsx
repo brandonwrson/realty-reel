@@ -5,6 +5,8 @@ import CreateCampaign from "./src/components/views/createCampaign";
 import LoginPage from "./src/components/views/loginPage";
 import { UploadProvider } from "./src/contexts/UploadContext";
 
+import Form from "./src/components/views/form";
+
 const screenHeight = Dimensions.get("window").height; // Get the screen height
 import {
     useFonts,

@@ -6,6 +6,7 @@ import Chip from "../input/chip/Chip";
 import Button from "../input/buttons/Button";
 import { editVideo } from "../../utils/api/execute";
 import { useUploadContext } from "../../contexts/UploadContext";
+import LoadingIndicator from "../loadingIndicator/LoadingIndicator";
 
 interface TagSelectionProps {
     projectId: string;
@@ -73,10 +74,9 @@ const TagSelection: React.FC<TagSelectionProps> = ({ projectId, onNextPress }) =
     return (
         <View style={styles.container}>
             {uploading && (
-                <View style={styles.overlay}>
-                    <ActivityIndicator size="large" />
-                    <Text style={styles.loadingText}>Uploading Video...</Text>
-                </View>
+                <LoadingIndicator
+                    text="Uploading Video..."
+                />
             )}
             <View></View>
             <View>
@@ -135,16 +135,6 @@ const styles = StyleSheet.create({
     },
     rowText: {
         color: "white",
-    },
-    overlay: {
-        alignItems: "center",
-        margin: 10
-    },
-    loadingText: {
-        color: "#FFF",
-        margin: 10,
-        fontSize: 20,
-        fontFamily: "Inter_600SemiBold",
     },
 });
 
