@@ -6,7 +6,9 @@ import TextInput from "../input/text/TextInput";
 import TextArea from "../input/textarea/TextArea";
 import Select from "../input/select/Select";
 import Button from "../input/buttons/Button";
+import LoadingIndicator from "../loadingIndicator/LoadingIndicator";
 import { updateProject, ProjectData} from "../../utils/api/projects";
+import { useUploadContext } from "../../contexts/UploadContext";
 
 interface FormProps {
     projectId: string;
@@ -57,8 +59,15 @@ const Form: React.FC<FormProps> = ({ projectId, onNextPress }) => {
         Features: Yup.string(),
     });
 
+    const { uploading } = useUploadContext();
+
     return (
         <>
+            {uploading && (
+                <LoadingIndicator
+                    text="Uploading Video..."
+                />
+            )}
             <Text style={styles.subheader}>Tell us Abour Your Property:</Text>
             <Formik
                 initialValues={{

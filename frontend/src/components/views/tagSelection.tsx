@@ -1,10 +1,12 @@
 import React, { useState } from "react";
-import { StyleSheet, View, Text } from "react-native";
+import { StyleSheet, View, Text, ActivityIndicator } from "react-native";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import Chip from "../input/chip/Chip";
 import Button from "../input/buttons/Button";
 import { editVideo } from "../../utils/api/execute";
+import { useUploadContext } from "../../contexts/UploadContext";
+import LoadingIndicator from "../loadingIndicator/LoadingIndicator";
 
 interface TagSelectionProps {
     projectId: string;
@@ -67,8 +69,15 @@ const TagSelection: React.FC<TagSelectionProps> = ({ projectId, onNextPress }) =
         );
     };
 
+    const { uploading } = useUploadContext();
+
     return (
         <View style={styles.container}>
+            {uploading && (
+                <LoadingIndicator
+                    text="Uploading Video..."
+                />
+            )}
             <View></View>
             <View>
                 <Text style={styles.subheader}>
