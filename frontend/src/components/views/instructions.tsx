@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import Icon from "react-native-vector-icons/FontAwesome";
 import Button from "../input/buttons/Button";
+import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 
 interface InstructionsProps {
     onNextPress: () => void;
@@ -29,6 +30,13 @@ export default function Instructions({ onNextPress }: InstructionsProps) {
                     <Text style={styles.instructionTitle}>
                         Optimize Lighting
                     </Text>
+                    <View style={styles.icon}>
+                        <Icon 
+                            name="lightbulb-o"
+                            size={300}
+                            color={"white"}
+                        />
+                    </View> 
                     <Text style={styles.instructionText}>
                         Ensure high-quality video by maximizing natural light;
                         open blinds and turn on all lights to vividly showcase
@@ -41,6 +49,13 @@ export default function Instructions({ onNextPress }: InstructionsProps) {
                     <Text style={styles.instructionTitle}>
                         Steady and Smooth Filming
                     </Text>
+                    <View style={styles.icon}>
+                        <Icon 
+                            name="camera"
+                            size={200}
+                            color={"white"}
+                        />
+                    </View> 
                     <Text style={styles.instructionText}>
                         Maintain a professional look by keeping the camera
                         stable. Use slow, smooth movements to create an engaging
@@ -53,6 +68,20 @@ export default function Instructions({ onNextPress }: InstructionsProps) {
                     <Text style={styles.instructionTitle}>
                         Focus on Composition
                     </Text>
+                    <View style={styles.squareContainer}>
+                        <View style={styles.smallIcon}>
+                            <MaterialCommunityIcons name="fridge" size={125} color="white" />
+                        </View>
+                        <View style={styles.smallIcon}>
+                            <MaterialCommunityIcons name="bathtub" size={125} color="white" />
+                        </View>
+                        <View style={styles.smallIcon}>
+                            <MaterialCommunityIcons name="sofa" size={125} color="white" />
+                        </View>
+                        <View style={styles.smallIcon}>
+                            <MaterialCommunityIcons name="bed" size={125} color="white" />
+                        </View>
+                    </View>
                     <Text style={styles.instructionText}>
                         Highlight each section of the home separately, such as
                         the kitchen, bathroom, and living room. This approach
@@ -66,6 +95,13 @@ export default function Instructions({ onNextPress }: InstructionsProps) {
                     <Text style={styles.instructionTitle}>
                         Comprehensive Coverage
                     </Text>
+                    <View style={styles.icon}>
+                        <Icon 
+                            name="home"
+                            size={250}
+                            color={"white"}
+                        />
+                    </View> 
                     <Text style={styles.instructionText}>
                         Don’t forget to include outdoor spaces like the front
                         and back yards. Showcase special features that make your
@@ -160,15 +196,13 @@ const styles = StyleSheet.create({
     },
     instructionTitle: {
         color: "#FFF",
-        fontFamily: "Inter",
+        fontFamily: "Inter_700Bold",
         fontSize: 24,
-        fontWeight: "700",
     },
     instructionText: {
         color: "#FFF",
-        fontFamily: "Inter",
+        fontFamily: "Inter_400Regular",
         fontSize: 16,
-        fontWeight: "400",
     },
     navigationContainer: {
         flexDirection: "row",
@@ -206,4 +240,19 @@ const styles = StyleSheet.create({
         backgroundColor: "white",
         borderRadius: 7,
     },
+    squareContainer: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'space-around',
+    },
+    icon: {
+        alignSelf: "center"
+    },
+    smallIcon: {
+        width: 150,
+        height: 150,
+        justifyContent: 'center',
+        alignItems: 'center',
+        margin: 10,
+      },
 });
