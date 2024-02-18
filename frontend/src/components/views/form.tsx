@@ -7,7 +7,7 @@ import TextArea from "../input/textarea/TextArea";
 import Select from "../input/select/Select";
 import Button from "../input/buttons/Button";
 import LoadingIndicator from "../loadingIndicator/LoadingIndicator";
-import { updateProject, ProjectData} from "../../utils/api/projects";
+import { updateProject, ProjectData } from "../../utils/api/projects";
 import { useUploadContext } from "../../contexts/UploadContext";
 
 interface FormProps {
@@ -34,28 +34,17 @@ const mapFormikValuesToProjectData = (formikValues: any): ProjectData => {
 
 const Form: React.FC<FormProps> = ({ projectId, onNextPress }) => {
     const validationSchema = Yup.object({
-        AddressLn1: Yup.string().required("Address Line 1 is required"),
+        AddressLn1: Yup.string().required("Required"),
         AddressLn2: Yup.string(),
-        City: Yup.string().required("City is required"),
-        State: Yup.string().required("State/Province is required"),
-        Country: Yup.string().required("Country is required"),
-        ZipCode: Yup.string().required("Zip/Postal Code is required"),
-        HousingType: Yup.string().required("Housing Type is required"),
-        Beds: Yup.number()
-            .required("Number of Beds is required")
-            .positive("Invalid number of Beds")
-            .integer("Beds must be a whole number"),
-        Baths: Yup.number()
-            .required("Number of Baths is required")
-            .positive("Invalid number of Baths")
-            .integer("Baths must be a whole number"),
-        SquareFootage: Yup.number()
-            .required("Square Footage is required")
-            .positive("Invalid Square Footage")
-            .integer("Square Footage must be a whole number"),
-        Rent: Yup.number()
-            .required("Monthly Rent is required")
-            .positive("Invalid Rent Amount"),
+        City: Yup.string().required("Required"),
+        State: Yup.string().required("Required"),
+        Country: Yup.string().required("Required"),
+        ZipCode: Yup.string().required("Required"),
+        HousingType: Yup.string().required("Required"),
+        Beds: Yup.number().required("Required").positive("Invalid"),
+        Baths: Yup.number().required("Required").positive("Invalid"),
+        SquareFootage: Yup.number().required("Required").positive("Invalid"),
+        Rent: Yup.number().required("Required").positive("Invalid"),
         Features: Yup.string(),
     });
 
@@ -63,11 +52,7 @@ const Form: React.FC<FormProps> = ({ projectId, onNextPress }) => {
 
     return (
         <>
-            {uploading && (
-                <LoadingIndicator
-                    text="Uploading Video..."
-                />
-            )}
+            {uploading && <LoadingIndicator text="Uploading Video..." />}
             <Text style={styles.subheader}>Tell us Abour Your Property:</Text>
             <Formik
                 initialValues={{
@@ -87,7 +72,10 @@ const Form: React.FC<FormProps> = ({ projectId, onNextPress }) => {
                 validationSchema={validationSchema}
                 onSubmit={(values: any) => {
                     console.log(values);
-                    updateProject(projectId, mapFormikValuesToProjectData(values));
+                    updateProject(
+                        projectId,
+                        mapFormikValuesToProjectData(values)
+                    );
                     onNextPress();
                 }}
             >

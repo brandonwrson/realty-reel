@@ -31,12 +31,8 @@ export default function Instructions({ onNextPress }: InstructionsProps) {
                         Optimize Lighting
                     </Text>
                     <View style={styles.icon}>
-                        <Icon 
-                            name="lightbulb-o"
-                            size={300}
-                            color={"white"}
-                        />
-                    </View> 
+                        <Icon name="lightbulb-o" size={200} color={"white"} />
+                    </View>
                     <Text style={styles.instructionText}>
                         Ensure high-quality video by maximizing natural light;
                         open blinds and turn on all lights to vividly showcase
@@ -50,12 +46,8 @@ export default function Instructions({ onNextPress }: InstructionsProps) {
                         Steady and Smooth Filming
                     </Text>
                     <View style={styles.icon}>
-                        <Icon 
-                            name="camera"
-                            size={200}
-                            color={"white"}
-                        />
-                    </View> 
+                        <Icon name="camera" size={150} color={"white"} />
+                    </View>
                     <Text style={styles.instructionText}>
                         Maintain a professional look by keeping the camera
                         stable. Use slow, smooth movements to create an engaging
@@ -70,16 +62,32 @@ export default function Instructions({ onNextPress }: InstructionsProps) {
                     </Text>
                     <View style={styles.squareContainer}>
                         <View style={styles.smallIcon}>
-                            <MaterialCommunityIcons name="fridge" size={125} color="white" />
+                            <MaterialCommunityIcons
+                                name="fridge"
+                                size={100}
+                                color="white"
+                            />
                         </View>
                         <View style={styles.smallIcon}>
-                            <MaterialCommunityIcons name="bathtub" size={125} color="white" />
+                            <MaterialCommunityIcons
+                                name="bathtub"
+                                size={100}
+                                color="white"
+                            />
                         </View>
                         <View style={styles.smallIcon}>
-                            <MaterialCommunityIcons name="sofa" size={125} color="white" />
+                            <MaterialCommunityIcons
+                                name="sofa"
+                                size={100}
+                                color="white"
+                            />
                         </View>
                         <View style={styles.smallIcon}>
-                            <MaterialCommunityIcons name="bed" size={125} color="white" />
+                            <MaterialCommunityIcons
+                                name="bed"
+                                size={100}
+                                color="white"
+                            />
                         </View>
                     </View>
                     <Text style={styles.instructionText}>
@@ -96,12 +104,8 @@ export default function Instructions({ onNextPress }: InstructionsProps) {
                         Comprehensive Coverage
                     </Text>
                     <View style={styles.icon}>
-                        <Icon 
-                            name="home"
-                            size={250}
-                            color={"white"}
-                        />
-                    </View> 
+                        <Icon name="home" size={200} color={"white"} />
+                    </View>
                     <Text style={styles.instructionText}>
                         Don’t forget to include outdoor spaces like the front
                         and back yards. Showcase special features that make your
@@ -241,18 +245,18 @@ const styles = StyleSheet.create({
         borderRadius: 7,
     },
     squareContainer: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        justifyContent: 'space-around',
+        flexDirection: "row",
+        flexWrap: "wrap",
+        justifyContent: "space-around",
     },
     icon: {
-        alignSelf: "center"
+        alignSelf: "center",
     },
     smallIcon: {
         width: 150,
         height: 150,
-        justifyContent: 'center',
-        alignItems: 'center',
+        justifyContent: "center",
+        alignItems: "center",
         margin: 10,
-      },
+    },
 });
