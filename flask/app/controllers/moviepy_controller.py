@@ -4,10 +4,15 @@ from flask import current_app
 import os
 from flask import Flask
 import json
+import io
+from PIL import Image
+import numpy as np
+from app.controllers.rekognition_controller import upload_to_s3
 from moviepy.editor import *
 import moviepy.video.fx.all as vfx
 
-
+from app.controllers.openai_controller import generate_completion
+from app.helpers.aws_helpers import delete_from_s3
 from flask import (
     g, session, make_response, current_app, jsonify
 )
@@ -32,7 +37,7 @@ def parseJSON(data, userTags):
     clips = []
     for x in data:
         # Filters to clips with user label over 3 seconds long
-        if ((x["Label"]["Name"] in userTags) and (x["DurationMillis"] > 2000) ):
+        if ((x["Label"]["Name"] in userTags) and (x["DurationMillis"] > 1000) ):
             clips.append([x["Label"]["Name"],x["StartTimestampMillis"],x["EndTimestampMillis"]])
 
     print("--- Initial Timestamps ---")
@@ -41,7 +46,7 @@ def parseJSON(data, userTags):
 
      # Hardcoded number of bedrooms/bathrooms, replace with input from frontend
     num_bed = 2
-    num_bath = 2
+    num_bath = 3
 
     # Sort clips by Longest -> Shortest
     clips.sort(key=lambda x: x[1]-x[2])
@@ -163,22 +168,56 @@ def videoEdit(clips, local_dir):
 
     # Add clips to list of subclips
     subclips = []
+    subtitles = []
+    composite_clips = []
+    bucket_name = "realtyreel-public-images"
+    print("Generating subtitles...")
     for x in clips:
-        if x[0] == "Speed":
-            temp_clip = video.subclip(x[1] / 1000,x[2] / 1000)
-            temp_clip = temp_clip.fx(vfx.speedx, 8.0)
-            subclips.append(temp_clip)
-        else:
-            subclips.append(video.subclip(x[1] / 1000,x[2] / 1000)) # converts ms to s rounded down
 
-    """
-    print("TEST")
-    for x,y in subclips,txt_clips:
-        x = CompositeVideoClip([x,y])
-    """
+        # Out of scope of else so it can be used in subtitles section
+        real_clip = video.subclip(x[1] / 1000,x[2] / 1000)
+
+        if x[0] == "Speed":
+            #temp_clip = video.subclip(x[1] / 1000,x[2] / 1000)
+            real_clip = real_clip.fx(vfx.speedx, 8.0)
+            subclips.append(real_clip)
+        else:
+            subclips.append(real_clip) # converts ms to s rounded down
+        middle_timestamp = (x[1] + x[2]) / 2 / 1000
+        frame = video.get_frame(middle_timestamp)
+        # Convert image to PNG
+        img = Image.fromarray(frame.astype('uint8'), 'RGB')
+        img_byte_arr = io.BytesIO()
+        img.save(img_byte_arr, format='PNG')  
+        img_byte_arr = img_byte_arr.getvalue() 
+        filename = str(middle_timestamp) + ".png"
+        # Upload it to S3 bucket
+        upload_to_s3(bucket_name=bucket_name, object_filename=filename, image=img_byte_arr)
+        # Generate subtitles through S3 url and using OpenAI
+        image_url = f"https://{bucket_name}.s3.us-west-1.amazonaws.com/{filename}"
+        subtitle = generate_completion(image_url).message.content
+        print(subtitle)
+        subtitle = subtitle.strip(chr(34))
+        print(subtitle)
+
+        # Generate subtitles
+        # 0->1 in y axis pushes it down
+        # 0 in x axis seems to center it
+        txt_clip = TextClip(subtitle, fontsize=30, color='white', method="caption",size=video.size).set_position((0,0.4), relative=True).set_duration(real_clip.duration)
+        if x[0] != "Speed":
+            subtitles.append(subtitle)
+            # Concat clips
+            composite_clip = CompositeVideoClip([real_clip, txt_clip])
+            composite_clips.append(composite_clip)
+        else:
+            composite_clips.append(real_clip)
+        
+        
+        # Delete from S3
+        delete_from_s3(filename, bucket_name=bucket_name)
 
     # Concatenate clips
-    final_clip = concatenate_videoclips(subclips)
+    final_clip = concatenate_videoclips(composite_clips)
 
     # Remove audio
     final_clip = final_clip.without_audio()

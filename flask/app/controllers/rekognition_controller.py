@@ -4,7 +4,6 @@ from flask import current_app
 import os
 from flask import Flask
 from dotenv import load_dotenv
-from app.controllers.moviepy_controller import parseJSON, videoEdit
 
 
 basedir = os.path.abspath(os.path.dirname(__file__))
@@ -36,6 +35,10 @@ def trigger_rekognition(bucket_name, s3_filename):
         Video={'S3Object': {'Bucket': bucket_name, 'Name': s3_filename}}
     )
     return rekognition_response['JobId']
+
+def upload_to_s3(bucket_name, object_filename, image):
+    s3_client = get_s3_client()
+    s3_client.put_object(Bucket=bucket_name, Key=object_filename, Body=image)
 
 def get_rekognition_labels(job_id):
     rekognition_client = get_rekognition_client()
