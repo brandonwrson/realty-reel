@@ -37,7 +37,7 @@ def parseJSON(data, userTags):
     clips = []
     for x in data:
         # Filters to clips with user label over 3 seconds long
-        if ((x["Label"]["Name"] in userTags) and (x["DurationMillis"] > 2000) ):
+        if ((x["Label"]["Name"] in userTags) and (x["DurationMillis"] > 1000) ):
             clips.append([x["Label"]["Name"],x["StartTimestampMillis"],x["EndTimestampMillis"]])
 
     print("--- Initial Timestamps ---")
@@ -46,7 +46,7 @@ def parseJSON(data, userTags):
 
      # Hardcoded number of bedrooms/bathrooms, replace with input from frontend
     num_bed = 2
-    num_bath = 2
+    num_bath = 3
 
     # Sort clips by Longest -> Shortest
     clips.sort(key=lambda x: x[1]-x[2])
@@ -173,12 +173,16 @@ def videoEdit(clips, local_dir):
     bucket_name = "realtyreel-public-images"
     print("Generating subtitles...")
     for x in clips:
+
+        # Out of scope of else so it can be used in subtitles section
+        real_clip = video.subclip(x[1] / 1000,x[2] / 1000)
+
         if x[0] == "Speed":
-            temp_clip = video.subclip(x[1] / 1000,x[2] / 1000)
-            temp_clip = temp_clip.fx(vfx.speedx, 8.0)
-            subclips.append(temp_clip)
+            #temp_clip = video.subclip(x[1] / 1000,x[2] / 1000)
+            real_clip = real_clip.fx(vfx.speedx, 8.0)
+            subclips.append(real_clip)
         else:
-            subclips.append(video.subclip(x[1] / 1000,x[2] / 1000)) # converts ms to s rounded down
+            subclips.append(real_clip) # converts ms to s rounded down
         middle_timestamp = (x[1] + x[2]) / 2 / 1000
         frame = video.get_frame(middle_timestamp)
         # Convert image to PNG
@@ -192,24 +196,25 @@ def videoEdit(clips, local_dir):
         # Generate subtitles through S3 url and using OpenAI
         image_url = f"https://{bucket_name}.s3.us-west-1.amazonaws.com/{filename}"
         subtitle = generate_completion(image_url).message.content
+        print(subtitle)
+        subtitle = subtitle.strip(chr(34))
+        print(subtitle)
 
         # Generate subtitles
         # 0->1 in y axis pushes it down
         # 0 in x axis seems to center it
-        txt_clip = TextClip(subtitle, fontsize=30, color='white', method="caption",size=video.size).set_position((0,0.4), relative=True).set_duration(subclip.duration)
-        subtitles.append(subtitle)
-        # Concat clips
-        composite_clip = CompositeVideoClip([subclip, txt_clip])
-        composite_clips.append(composite_clip)
+        txt_clip = TextClip(subtitle, fontsize=30, color='white', method="caption",size=video.size).set_position((0,0.4), relative=True).set_duration(real_clip.duration)
+        if x[0] != "Speed":
+            subtitles.append(subtitle)
+            # Concat clips
+            composite_clip = CompositeVideoClip([real_clip, txt_clip])
+            composite_clips.append(composite_clip)
+        else:
+            composite_clips.append(real_clip)
+        
+        
         # Delete from S3
         delete_from_s3(filename, bucket_name=bucket_name)
-
-        
-    """
-    print("TEST")
-    for x,y in subclips,txt_clips:
-        x = CompositeVideoClip([x,y])
-    """
 
     # Concatenate clips
     final_clip = concatenate_videoclips(composite_clips)
