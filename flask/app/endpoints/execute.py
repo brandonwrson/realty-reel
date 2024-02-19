@@ -79,7 +79,7 @@ class EditVideo(Resource):
         
         print("Editing video...")
         tags = args['tags'].split(',')
-        out_path = edit_video(upload, tags)
+        out_path = edit_video(upload, project, tags)
         
         print("Sending edited video...")
         
