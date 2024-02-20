@@ -24,8 +24,12 @@ def edit_video(upload, project, tags):
 
 def parseJSON(data, project, userTags):
     
-    print(userTags)
-    
+    # Parses frontend tags with spaces in them
+    temp = []
+    for x in userTags:
+        temp.append(x.replace("%20"," "))
+    userTags = temp
+    print(userTags)    
 
     # Saving JSON file for debug purposes
     #save_file = open("test","w")
@@ -179,16 +183,17 @@ def videoEdit(clips, local_dir):
         upload_to_s3(bucket_name=bucket_name, object_filename=filename, image=img_byte_arr)
         # Generate subtitles through S3 url and using OpenAI
         image_url = f"https://{bucket_name}.s3.us-west-1.amazonaws.com/{filename}"
-        subtitle = generate_completion(image_url).message.content
-        print(subtitle)
-        subtitle = subtitle.strip(chr(34))
-        print(subtitle)
-
-        # Generate subtitles
-        # 0->1 in y axis pushes it down
-        # 0 in x axis seems to center it
-        txt_clip = TextClip(subtitle, fontsize=30, color='white', method="caption",size=video.size).set_position((0,0.4), relative=True).set_duration(real_clip.duration)
         if x[0] != "Speed":
+            subtitle = generate_completion(image_url).message.content
+            
+            # Strip quotations
+            subtitle = subtitle.strip(chr(34))
+
+            # Generate subtitles
+            # 0->1 in y axis pushes it down
+            # 0 in x axis seems to center it
+            txt_clip = TextClip(subtitle, fontsize=30, color='white', method="caption",size=video.size).set_position((0,0.4), relative=True).set_duration(real_clip.duration)
+        
             subtitles.append(subtitle)
             # Concat clips
             composite_clip = CompositeVideoClip([real_clip, txt_clip])
