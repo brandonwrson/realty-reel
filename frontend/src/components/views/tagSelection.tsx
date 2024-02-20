@@ -13,7 +13,10 @@ interface TagSelectionProps {
     onNextPress: () => void;
 }
 
-const TagSelection: React.FC<TagSelectionProps> = ({ projectId, onNextPress }) => {
+const TagSelection: React.FC<TagSelectionProps> = ({
+    projectId,
+    onNextPress,
+}) => {
     const [downloadUrl, setDownloadUrl] = useState("");
 
     const validationSchema = Yup.object({
@@ -50,11 +53,13 @@ const TagSelection: React.FC<TagSelectionProps> = ({ projectId, onNextPress }) =
             console.log(values);
             onNextPress();
             try {
-                const tagsQueryString = values.selectedTags.map((tag: string) => encodeURIComponent(tag)).join(',');
+                const tagsQueryString = values.selectedTags
+                    .map((tag: string) => encodeURIComponent(tag))
+                    .join(",");
                 const response = await editVideo(projectId, tagsQueryString);
-              } catch (error) {
-                console.error('Error editing video:', error);
-              }
+            } catch (error) {
+                console.error("Error editing video:", error);
+            }
         },
     });
 
@@ -73,11 +78,7 @@ const TagSelection: React.FC<TagSelectionProps> = ({ projectId, onNextPress }) =
 
     return (
         <View style={styles.container}>
-            {uploading && (
-                <LoadingIndicator
-                    text="Uploading Video..."
-                />
-            )}
+            {uploading && <LoadingIndicator text="Uploading Video..." />}
             <View></View>
             <View>
                 <Text style={styles.subheader}>
@@ -95,9 +96,7 @@ const TagSelection: React.FC<TagSelectionProps> = ({ projectId, onNextPress }) =
                         />
                     ))}
                 </View>
-                <Text style={styles.rowText}>
-                    {formik.values.selectedTags.length} / 3 Selected
-                </Text>
+                <Text style={styles.rowText}>Select at least 3</Text>
                 {formik.errors.selectedTags && formik.touched.selectedTags ? (
                     <Text style={{ color: "red" }}>
                         {formik.errors.selectedTags as string}
