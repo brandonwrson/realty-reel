@@ -17,22 +17,20 @@ from flask import (
     g, session, make_response, current_app, jsonify
 )
 
-def edit_video(upload, tags):
-    clips = parseJSON(upload.labels, tags)
+def edit_video(upload, project, tags):
+    clips = parseJSON(upload.labels, project, tags)
     out_path = videoEdit(clips, upload.filepath)
     return out_path
 
-def parseJSON(data, userTags):
+def parseJSON(data, project, userTags):
     
     print(userTags)
+    
 
     # Saving JSON file for debug purposes
     #save_file = open("test","w")
     #json.dump(data, save_file, indent = 6)  
     #save_file.close()
-
-    # Hard-coded placeholder
-    #userTags = ["Kitchen", "Living Room", "Dining Room", "Bathroom", "Bedroom"]
 
     clips = []
     for x in data:
@@ -44,9 +42,9 @@ def parseJSON(data, userTags):
     for x in clips:
         print(x)
 
-     # Hardcoded number of bedrooms/bathrooms, replace with input from frontend
-    num_bed = 2
-    num_bath = 3
+    # Number of beds/baths
+    num_bed = project.numbeds
+    num_bath = project.numbath
 
     # Sort clips by Longest -> Shortest
     clips.sort(key=lambda x: x[1]-x[2])
@@ -140,21 +138,7 @@ def parseJSON(data, userTags):
 
 def videoEdit(clips, local_dir):
 
-    """
-    txt_clips = []
-    for x in clips:
-        txt_clip = TextClip(x[0],fontsize=75,color='white')
-        #txt_clip = txt_clip.set_pos('center').set_duration(x[2]-x[1])
-        #txt_clips.append(txt_clip)
-    """
-
-    # Input video (hard-coded temp)
-    # video_title = "testhousetour2.mp4"
-    # local_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], str(user.user_id),video_title)
     video = VideoFileClip(local_dir)
-    
-    #video = video.resize(height=1920)
-    #video = video.crop(x1=1166.6,y1=0,x2=2246.6,y2=1920)
 
     # If vertical video, ensure it outputs as vertical
     if video.rotation == 90:
