@@ -176,12 +176,22 @@ export default function Instructions({ onNextPress }: InstructionsProps) {
                     />
                 </TouchableOpacity>
             </View>
-            <Button
-                enabled={currentInstruction === 4}
-                size="small"
-                label="Film Video!"
-                onPress={onNextPress}
-            />
+            <View style={styles.buttonContainer}>
+                <Button
+                    enabled={currentInstruction === 4}
+                    size="small"
+                    label="Film Video!"
+                    onPress={onNextPress}
+                />
+                {currentInstruction !== 4 && (
+                    <TouchableOpacity
+                        style={styles.skipButton}
+                        onPress={onNextPress}
+                    >
+                        <Text style={styles.skipButtonText}>Skip</Text>
+                    </TouchableOpacity>
+                )}
+            </View>
         </View>
     );
 }
@@ -258,5 +268,26 @@ const styles = StyleSheet.create({
         justifyContent: "center",
         alignItems: "center",
         margin: 10,
+    },
+    buttonContainer: {
+        flexDirection: "column",
+        alignItems: "center",
+    },
+    skipButton: {
+        marginTop: 10,
+        borderRadius: 10,
+        backgroundColor: "transparent",
+        paddingHorizontal: 10,
+        paddingVertical: 8,
+        borderWidth: 1,
+        borderColor: "white",
+        marginHorizontal: "auto",
+        minWidth: 150,
+    },
+    skipButtonText: {
+        color: "white",
+        fontFamily: "Inter_700Bold",
+        fontSize: 15,
+        textAlign: "center"
     },
 });
