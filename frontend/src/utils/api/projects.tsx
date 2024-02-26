@@ -95,7 +95,15 @@ export const getAllProjects = async () => {
     try {
         console.log("Getting All Projects");
         const response = await apiService.get("/getAll");
-        return response.data;
+        // Check if response.data.projects is a string and parse it
+        if (typeof response.data.projects === "string") {
+            // Parse the projects string into a JSON array
+            const projectsArray = JSON.parse(response.data.projects);
+            return projectsArray; // Now this is a JSON array of projects
+        } else {
+            // If it's already in the expected format (though based on your description, it seems it won't be)
+            return response.data.projects;
+        }
     } catch (error) {
         console.error("Error getting all projects:", error);
         throw error;

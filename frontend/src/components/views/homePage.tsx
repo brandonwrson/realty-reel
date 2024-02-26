@@ -5,7 +5,7 @@ import ProjectThumbnail from "../projectThumbnail/ProjectThumbnail";
 import { getAllProjects } from "../../utils/api/projects"; // Adjust the import path to where your API service is defined
 
 interface Project {
-    title: string;
+    address: string;
     status: string;
     progress: number;
     image: string;
@@ -27,7 +27,15 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
         const fetchProjects = async () => {
             try {
                 const fetchedProjects = await getAllProjects();
-                updateProjects(fetchedProjects); // Update the state with the fetched projects
+                console.log(fetchedProjects);
+                const projectsMapped = fetchedProjects.map((project: any) => ({
+                    address: project.address1, // Map address1 from the fetched project to address
+                    status: "Placeholder", // Placeholder value
+                    progress: 0, // Placeholder value, adjust as needed
+                    image: "Placeholder", // Placeholder value, adjust as needed
+                }));
+                updateProjects(projectsMapped); // Update the state with the mapped projects
+                console.log(projects);
             } catch (error) {
                 console.error("Failed to fetch projects:", error);
                 // Handle the error appropriately
@@ -55,10 +63,10 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
                     projects.map((project, index) => (
                         <ProjectThumbnail
                             key={index}
-                            image={project.image}
-                            title={project.title}
-                            status={project.status}
-                            progress={project.progress}
+                            image={houseImage}
+                            title={project.address}
+                            status={"Processing"}
+                            progress={0.5}
                         />
                     ))
                 )}
