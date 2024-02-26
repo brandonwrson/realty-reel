@@ -23,6 +23,7 @@ interface HomePageProps {
 
 // Import the local image
 const houseImage = require("../../../assets/House.png");
+const tempImage = require("../../../assets/TempImage.png");
 
 const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
     const [projects, updateProjects] = useState<Project[]>([]);
@@ -82,7 +83,7 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
                             onPress={() =>
                                 handleDownloadPress(project.downloadLink)
                             }
-                            image={houseImage}
+                            image={tempImage}
                             title={project.address}
                             status={"Processing"}
                             progress={0.5}
