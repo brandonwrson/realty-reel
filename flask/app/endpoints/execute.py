@@ -10,6 +10,7 @@ from app.ext.db import db_session
 from app.models import Raw, Project
 from app.helpers.extensions import VIDEO_EXT, IMAGE_EXT, GIF_EXT
 from app.controllers.moviepy_controller import edit_video
+
 from app.controllers.project_controller import update_project
 from app.controllers.file_controller import save_file, delete_file
 

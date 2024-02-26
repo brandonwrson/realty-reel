@@ -192,7 +192,7 @@ def videoEdit(clips, local_dir):
             # Generate subtitles
             # 0->1 in y axis pushes it down
             # 0 in x axis seems to center it
-            txt_clip = TextClip(subtitle, fontsize=30, color='white', method="caption",size=video.size).set_position((0,0.4), relative=True).set_duration(real_clip.duration)
+            txt_clip = TextClip(subtitle, font='Arial', fontsize=24, color='white', method="caption",size=video.size).set_position((0,0.4), relative=True).set_duration(real_clip.duration)
         
             subtitles.append(subtitle)
             # Concat clips
