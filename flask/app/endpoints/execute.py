@@ -10,7 +10,9 @@ from app.ext.db import db_session
 from app.models import Raw, Project
 from app.helpers.extensions import VIDEO_EXT, IMAGE_EXT, GIF_EXT
 from app.controllers.moviepy_controller import edit_video
-from app.controllers.file_controller import save_file, delete_file, hash_file
+
+from app.controllers.project_controller import update_project
+from app.controllers.file_controller import save_file, delete_file
 
 ALLOWED_EXT = set(VIDEO_EXT)
 
@@ -84,13 +86,12 @@ class EditVideo(Resource):
         print("Sending edited video...")
         
         full_out_path = os.path.join(os.path.dirname(current_app.root_path), out_path)
-        
-        with open(out_path, 'rb') as file:
-            edited_id = hash_file(file, user.id)
-        
-        edited_video = Raw(hash=edited_id, user=user, filepath=out_path, size=os.path.getsize(out_path))
-        db_session.add(edited_video)
-        project.edited_id = edited_id
-        db_session.commit()
-        
-        return send_file(full_out_path, as_attachment=True)
+
+        # Inside EditVideo.get after generating download link
+        result = update_project(proj_id=proj_id, user_id=user.user_id, download_link=out_path)  # Assuming out_path is the download link
+        if result[1] == 201:
+            # Successfully updated project with download link
+            return send_file(full_out_path, as_attachment=True)
+        else:
+            # Handle failure to update project
+            return result

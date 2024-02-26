@@ -51,7 +51,10 @@ export const getProject = async (id: string) => {
     }
 };
 
-export const updateProject = async (projectId: string, projectData: ProjectData) => {
+export const updateProject = async (
+    projectId: string,
+    projectData: ProjectData
+) => {
     try {
         console.log("Updating Project");
         const queryParams = new URLSearchParams({
@@ -73,6 +76,36 @@ export const updateProject = async (projectId: string, projectData: ProjectData)
         const response = await apiService.put(`/update?${queryParams}`);
         return response.data;
     } catch (error) {
+        throw error;
+    }
+};
+
+export const getProjectsByUserId = async (userId: string) => {
+    try {
+        console.log("Getting Projects for User");
+        const response = await apiService.get(`/getProjectsByUserId/${userId}`);
+        return response.data;
+    } catch (error) {
+        console.error("Error getting projects for user:", error);
+        throw error;
+    }
+};
+
+export const getAllProjects = async () => {
+    try {
+        console.log("Getting All Projects");
+        const response = await apiService.get("/getAll");
+        // Check if response.data.projects is a string and parse it
+        if (typeof response.data.projects === "string") {
+            // Parse the projects string into a JSON array
+            const projectsArray = JSON.parse(response.data.projects);
+            return projectsArray; // Now this is a JSON array of projects
+        } else {
+            // If it's already in the expected format (though based on your description, it seems it won't be)
+            return response.data.projects;
+        }
+    } catch (error) {
+        console.error("Error getting all projects:", error);
         throw error;
     }
 };

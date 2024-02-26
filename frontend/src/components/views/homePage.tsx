@@ -1,53 +1,94 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { View, Text, Image, StyleSheet } from "react-native";
 import DashedButton from "../input/buttons/DashedButton";
 import ProjectThumbnail from "../projectThumbnail/ProjectThumbnail";
+import { getAllProjects } from "../../utils/api/projects";
+import { downloadVideo } from "../../utils/api/upload";
+import { Linking } from "react-native";
+import { API_BASE_URL } from "../../utils/api/api";
 
 interface Project {
-    title: string;
+    address: string;
     status: string;
     progress: number;
     image: string;
+    downloadLink: string;
 }
 
 interface HomePageProps {
     firstName: string;
-    projects: Project[];
+    userId: string; // Assume you pass userId as a prop to HomePage
+    onNewCampaignPress: () => void;
 }
 
 // Import the local image
 const houseImage = require("../../../assets/House.png");
 
-const HomePage = ({
-    firstName,
-    projects,
-    onNewCampaignPress,
-}: HomePageProps & { onNewCampaignPress: () => void }) => {
+const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
+    const [projects, updateProjects] = useState<Project[]>([]);
+
+    useEffect(() => {
+        const fetchProjects = async () => {
+            try {
+                const fetchedProjects = await getAllProjects();
+                console.log(fetchedProjects);
+                const projectsMapped = fetchedProjects.map((project: any) => ({
+                    address: project.address1, // Map address1 from the fetched project to address
+                    status: "Placeholder", // Placeholder value
+                    progress: 0, // Placeholder value, adjust as needed
+                    image: "Placeholder", // Placeholder value, adjust as needed
+                    downloadLink: project.downloadLink,
+                }));
+                updateProjects(projectsMapped); // Update the state with the mapped projects
+                console.log(projects);
+            } catch (error) {
+                console.error("Failed to fetch projects:", error);
+                // Handle the error appropriately
+            }
+        };
+
+        fetchProjects();
+    }, []);
+
+    const handleDownloadPress = async (downloadLink: string) => {
+        console.log("Initiating download for:", downloadLink);
+        try {
+            // Call the download utility function directly with the download link
+            await downloadVideo(downloadLink);
+        } catch (error) {
+            console.error("Download failed:", error);
+            // Handle the error appropriately
+        }
+    };
+
     return (
         <View style={styles.container}>
             <View>
                 <Text style={styles.greeting}>Hi {firstName},</Text>
-                <Text style={styles.intro}>Lets Make A Promo Video!</Text>
+                <Text style={styles.intro}>Let's Make A Promo Video!</Text>
             </View>
             <View>
                 {projects.length === 0 ? (
-                    <Image source={houseImage} style={styles.houseImage} />
+                    <View>
+                        <Image source={houseImage} style={styles.houseImage} />
+                        <Text style={styles.placeholderText}>
+                            Your projects will appear here.
+                        </Text>
+                    </View>
                 ) : (
                     projects.map((project, index) => (
-                        <View style={styles.projectContainer}>
-                            <ProjectThumbnail
-                                key={index}
-                                image={project.image}
-                                title={project.title}
-                                status={project.status}
-                                progress={project.progress}
-                            />
-                        </View>
+                        <ProjectThumbnail
+                            key={index}
+                            onPress={() =>
+                                handleDownloadPress(project.downloadLink)
+                            }
+                            image={houseImage}
+                            title={project.address}
+                            status={"Processing"}
+                            progress={0.5}
+                        />
                     ))
                 )}
-                <Text style={styles.placeholderText}>
-                    Your projects will appear here.
-                </Text>
             </View>
             <View>
                 <DashedButton
