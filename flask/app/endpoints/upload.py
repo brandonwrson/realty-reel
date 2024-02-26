@@ -1,4 +1,5 @@
 import os
+import requests
 from flask_restx import Resource, reqparse
 from flask import (
     g, session, make_response, current_app, jsonify, send_file
@@ -108,6 +109,34 @@ class GetRawVid(Resource):
             return {"message" : "Error upload not owned by user!"}, 401
         
         return send_file(os.path.join(os.path.dirname(current_app.root_path), upload.filepath), as_attachment=True)
+    
+@upload_ns.route('/downloadEdited', methods=['GET'])
+@upload_ns.doc(params={'filePath': 'Path to the video file on the server'})
+class GetEditedVid(Resource):
+    def get(self):
+        parser = reqparse.RequestParser()
+        parser.add_argument('filePath', type=str, help='Path to the video file on the server', required=True)
+        args = parser.parse_args()
+        file_path = args['filePath']
+
+        # Construct the full path to the file
+        # If your application is structured such that the 'instance' folder is at the root, 
+        # then you need to construct the path from the root_path.
+        # Adjust the path below if your files are in a different location.
+        full_path = os.path.join(current_app.root_path, '..', file_path)
+
+        # Check if the file exists before attempting to send it
+        if not os.path.isfile(full_path):
+            return {'message': 'File not found'}, 404
+
+        try:
+            return send_file(
+                path_or_file=full_path,
+                as_attachment=True,
+                mimetype='video/mp4'  # Assuming the file is an mp4 video
+            )
+        except Exception as e:
+            return {'message': str(e)}, 500
     
 @upload_ns.route('/delete/<upload_id>')
 class DeleteRaw(Resource):

@@ -2,13 +2,17 @@ import React, { useState, useEffect } from "react";
 import { View, Text, Image, StyleSheet } from "react-native";
 import DashedButton from "../input/buttons/DashedButton";
 import ProjectThumbnail from "../projectThumbnail/ProjectThumbnail";
-import { getAllProjects } from "../../utils/api/projects"; // Adjust the import path to where your API service is defined
+import { getAllProjects } from "../../utils/api/projects";
+import { downloadVideo } from "../../utils/api/upload";
+import { Linking } from "react-native";
+import { API_BASE_URL } from "../../utils/api/api";
 
 interface Project {
     address: string;
     status: string;
     progress: number;
     image: string;
+    downloadLink: string;
 }
 
 interface HomePageProps {
@@ -33,6 +37,7 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
                     status: "Placeholder", // Placeholder value
                     progress: 0, // Placeholder value, adjust as needed
                     image: "Placeholder", // Placeholder value, adjust as needed
+                    downloadLink: project.downloadLink,
                 }));
                 updateProjects(projectsMapped); // Update the state with the mapped projects
                 console.log(projects);
@@ -44,6 +49,17 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
 
         fetchProjects();
     }, []);
+
+    const handleDownloadPress = async (downloadLink: string) => {
+        console.log("Initiating download for:", downloadLink);
+        try {
+            // Call the download utility function directly with the download link
+            await downloadVideo(downloadLink);
+        } catch (error) {
+            console.error("Download failed:", error);
+            // Handle the error appropriately
+        }
+    };
 
     return (
         <View style={styles.container}>
@@ -63,6 +79,9 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
                     projects.map((project, index) => (
                         <ProjectThumbnail
                             key={index}
+                            onPress={() =>
+                                handleDownloadPress(project.downloadLink)
+                            }
                             image={houseImage}
                             title={project.address}
                             status={"Processing"}
