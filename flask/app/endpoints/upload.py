@@ -33,6 +33,12 @@ class Upload(Resource):
         if user is None:
             return {"message" : "Error user not logged in!"}, 401
         
+        project = Project.query.filter_by(proj_id=project_id).first()
+        if (project is None):
+            return {'message' : f'Project {project_id} not found!'}, 404
+        elif(project.user_id != user.id):
+            return {'message' : 'Not authorized!'}, 401
+        
         if not allowed_file(file.filename):
             return {"message" : "Error file type not allowed!"}, 400
         
@@ -40,20 +46,13 @@ class Upload(Resource):
         if upload is None:
             return {'message' : 'Error uploading file!'}, 500
         
-        upload.raw_id
-        project = Project.query.filter_by(proj_id=project_id).first()
-        if (project is None):
-            return {'message' : f'Project {id} not found!'}, 404
-        elif(project.user_id != user.id):
-            return {'message' : 'Not authorized!'}, 401
-        else:
-            project.raw_id= upload.raw_id
-            db_session.commit() 
-            return make_response({'message' : 'Success!', 
-                            'id' : project.proj_id,
-                            'user_id' : project.user_id,
-                            'raw_id' : project.raw_id,
-                            }, 201)
+        project.raw_id= upload.raw_id
+        db_session.commit() 
+        return make_response({'message' : 'Success!', 
+                        'id' : project.proj_id,
+                        'user_id' : project.user_id,
+                        'raw_id' : project.raw_id,
+                        }, 201)
     
 @upload_ns.route('/getId/<upload_id>')
 class GetRaw(Resource):
