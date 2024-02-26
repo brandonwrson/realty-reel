@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { View, Text, Image, StyleSheet } from "react-native";
 import DashedButton from "../input/buttons/DashedButton";
 import ProjectThumbnail from "../projectThumbnail/ProjectThumbnail";
+import { getAllProjects } from "../../utils/api/projects"; // Adjust the import path to where your API service is defined
 
 interface Project {
     title: string;
@@ -12,42 +13,55 @@ interface Project {
 
 interface HomePageProps {
     firstName: string;
-    projects: Project[];
+    userId: string; // Assume you pass userId as a prop to HomePage
+    onNewCampaignPress: () => void;
 }
 
 // Import the local image
 const houseImage = require("../../../assets/House.png");
 
-const HomePage = ({
-    firstName,
-    projects,
-    onNewCampaignPress,
-}: HomePageProps & { onNewCampaignPress: () => void }) => {
+const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
+    const [projects, updateProjects] = useState<Project[]>([]);
+
+    useEffect(() => {
+        const fetchProjects = async () => {
+            try {
+                const fetchedProjects = await getAllProjects();
+                updateProjects(fetchedProjects); // Update the state with the fetched projects
+            } catch (error) {
+                console.error("Failed to fetch projects:", error);
+                // Handle the error appropriately
+            }
+        };
+
+        fetchProjects();
+    }, []);
+
     return (
         <View style={styles.container}>
             <View>
                 <Text style={styles.greeting}>Hi {firstName},</Text>
-                <Text style={styles.intro}>Lets Make A Promo Video!</Text>
+                <Text style={styles.intro}>Let's Make A Promo Video!</Text>
             </View>
             <View>
                 {projects.length === 0 ? (
-                    <Image source={houseImage} style={styles.houseImage} />
+                    <View>
+                        <Image source={houseImage} style={styles.houseImage} />
+                        <Text style={styles.placeholderText}>
+                            Your projects will appear here.
+                        </Text>
+                    </View>
                 ) : (
                     projects.map((project, index) => (
-                        <View style={styles.projectContainer}>
-                            <ProjectThumbnail
-                                key={index}
-                                image={project.image}
-                                title={project.title}
-                                status={project.status}
-                                progress={project.progress}
-                            />
-                        </View>
+                        <ProjectThumbnail
+                            key={index}
+                            image={project.image}
+                            title={project.title}
+                            status={project.status}
+                            progress={project.progress}
+                        />
                     ))
                 )}
-                <Text style={styles.placeholderText}>
-                    Your projects will appear here.
-                </Text>
             </View>
             <View>
                 <DashedButton

@@ -19,16 +19,6 @@ import {
     Inter_900Black,
 } from "@expo-google-fonts/inter";
 
-const exampleProjects: any = [
-    // {
-    //   title: "Project 1",
-    //   status: "Processing",
-    //   progress: 0.8,
-    //   image: "https://images.rawpixel.com/image_800/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTA1L2ZsMTk1MTAyNjQ5NDktaW1hZ2Uta3liZW1xZnMuanBn.jpg",
-    // },
-    // Add more projects as needed...
-];
-
 export default function App() {
     const [currentStep, setCurrentStep] = useState(1);
     const [loggedIn, setLoggedIn] = useState(false);
@@ -109,7 +99,7 @@ export default function App() {
                 {currentStep === 1 && (
                     <HomePage
                         firstName="Jacob"
-                        projects={exampleProjects}
+                        userId="1"
                         onNewCampaignPress={goToCreateCampaign}
                     />
                 )}

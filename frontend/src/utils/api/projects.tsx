@@ -51,7 +51,10 @@ export const getProject = async (id: string) => {
     }
 };
 
-export const updateProject = async (projectId: string, projectData: ProjectData) => {
+export const updateProject = async (
+    projectId: string,
+    projectData: ProjectData
+) => {
     try {
         console.log("Updating Project");
         const queryParams = new URLSearchParams({
@@ -73,6 +76,28 @@ export const updateProject = async (projectId: string, projectData: ProjectData)
         const response = await apiService.put(`/update?${queryParams}`);
         return response.data;
     } catch (error) {
+        throw error;
+    }
+};
+
+export const getProjectsByUserId = async (userId: string) => {
+    try {
+        console.log("Getting Projects for User");
+        const response = await apiService.get(`/getProjectsByUserId/${userId}`);
+        return response.data;
+    } catch (error) {
+        console.error("Error getting projects for user:", error);
+        throw error;
+    }
+};
+
+export const getAllProjects = async () => {
+    try {
+        console.log("Getting All Projects");
+        const response = await apiService.get("/getAll");
+        return response.data;
+    } catch (error) {
+        console.error("Error getting all projects:", error);
         throw error;
     }
 };
