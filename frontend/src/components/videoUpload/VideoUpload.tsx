@@ -13,7 +13,6 @@ interface VideoUploadProps {
 
 const VideoUpload: React.FC<VideoUploadProps> = ({ projectId, onNextPress }) => {
     const { uploading, setUploading } = useUploadContext();
-    const [downloadUrl, setDownloadUrl] = useState("");
     const [uploadError, setUploadError] = useState(false);
 
     const pickVideo = async () => {
@@ -43,35 +42,18 @@ const VideoUpload: React.FC<VideoUploadProps> = ({ projectId, onNextPress }) => 
         }
     };
 
-    const handleDownloadPress = () => {
-        const a = document.createElement("a");
-        a.href = downloadUrl;
-        a.download = "downloaded_video.mp4";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(downloadUrl);
-    };
-
     return (
         <View style={styles.container}>
             {uploading && <ActivityIndicator size="large" />}
             {uploadError && (
                 <Icon name="exclamation-triangle" size={30} color="red" />
             )}
-            {!uploading && !downloadUrl && (
+            {!uploading && (
                 <Button
                     label="Upload a Video"
                     iconName="video-camera"
                     onPress={pickVideo}
                     enabled={!uploading}
-                />
-            )}
-            {downloadUrl && (
-                <Button
-                    label="Download Video"
-                    iconName="download"
-                    onPress={handleDownloadPress}
                 />
             )}
         </View>
