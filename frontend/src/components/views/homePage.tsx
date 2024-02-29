@@ -5,6 +5,7 @@ import ProjectThumbnail from "../projectThumbnail/ProjectThumbnail";
 import { getAllProjects } from "../../utils/api/projects";
 import { downloadEditedVideo } from "../../utils/api/upload";
 import VideoComponent from "../videoComponent/VideoComponent";
+import Button from "../input/buttons/Button";
 
 interface Project {
     address: string;
@@ -27,6 +28,7 @@ const tempImage = require("../../../assets/TempImage.png");
 const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
     const [projects, updateProjects] = useState<Project[]>([]);
     const [videoUri, setVideoUri] = useState<string | null>(null);
+    const [projectId, setProjectId] = useState("");
 
     useEffect(() => {
         const fetchProjects = async () => {
@@ -38,7 +40,7 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
                     status: "Placeholder", // Placeholder value
                     progress: 0, // Placeholder value, adjust as needed
                     image: "Placeholder", // Placeholder value, adjust as needed
-                    id: project.id,
+                    id: project.id
                 }));
                 updateProjects(projectsMapped); // Update the state with the mapped projects
                 console.log(projects);
@@ -51,12 +53,24 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
         fetchProjects();
     }, []);
 
-    const handleDownloadPress = async (project_id: string) => {
+    const handleProjectThumbnailPress = async (project_id: string) => {
         try {
             const videoUri = await downloadEditedVideo(project_id);
             setVideoUri(videoUri);
+            setProjectId(project_id);
         } catch (error) {
             console.error("Download failed:", error);
+        }
+    };
+
+    const handleDownloadButtonPress = () => {
+        if (videoUri) {
+            const a = document.createElement("a");
+            a.href = videoUri;
+            a.download = "downloaded_video.mp4";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
         }
     };
 
@@ -65,35 +79,28 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
             <View>
                 <Text style={styles.greeting}>Hi {firstName},</Text>
                 <Text style={styles.intro}>Let's Make A Promo Video!</Text>
+                <View style={styles.projectContainer}>
+                    {projects.length === 0 ? (
+                        <View>
+                            <Image source={houseImage} style={styles.houseImage} />
+                            <Text style={styles.placeholderText}>
+                                Your projects will appear here.
+                            </Text>
+                        </View>
+                        ) : (
+                        projects.map((project, index) => (
+                            <ProjectThumbnail
+                                key={index}
+                                onPress={() => handleProjectThumbnailPress(project.id)}
+                                image={tempImage}
+                                title={project.address}
+                                status={"Processing"}
+                                progress={0.5}
+                                />
+                            ))
+                        )}
+                </View>
             </View>
-            <View style={styles.projectContainer}>
-                {projects.length === 0 ? (
-                    <View>
-                        <Image source={houseImage} style={styles.houseImage} />
-                        <Text style={styles.placeholderText}>
-                            Your projects will appear here.
-                        </Text>
-                    </View>
-                ) : (
-                    projects.map((project, index) => (
-                        <ProjectThumbnail
-                            key={index}
-                            onPress={() =>
-                                handleDownloadPress(project.id)
-                            }
-                            image={tempImage}
-                            title={project.address}
-                            status={"Processing"}
-                            progress={0.5}
-                        />
-                    ))
-                )}
-            </View>
-            {videoUri && (
-                <VideoComponent
-                    uri={videoUri}
-                />
-            )}
             <View>
                 <DashedButton
                     enabled={true}
@@ -102,6 +109,19 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
                     onPress={onNewCampaignPress}
                 />
             </View>
+            {videoUri && (
+                <View>
+                    <VideoComponent
+                        title={"Edited Video for Project " + projectId}
+                        uri={videoUri}
+                    />
+                    <Button 
+                        label="Download Video" 
+                        onPress={handleDownloadButtonPress}
+                        iconName="download" 
+                    />
+                </View>
+            )}
         </View>
     );
 };
