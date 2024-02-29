@@ -3,16 +3,16 @@ import { View, Text, Image, StyleSheet } from "react-native";
 import DashedButton from "../input/buttons/DashedButton";
 import ProjectThumbnail from "../projectThumbnail/ProjectThumbnail";
 import { getAllProjects } from "../../utils/api/projects";
-import { downloadVideo } from "../../utils/api/upload";
-import { Linking } from "react-native";
-import { API_BASE_URL } from "../../utils/api/api";
+import { downloadEditedVideo } from "../../utils/api/upload";
+import VideoComponent from "../videoComponent/VideoComponent";
+import Button from "../input/buttons/Button";
 
 interface Project {
     address: string;
     status: string;
     progress: number;
     image: string;
-    downloadLink: string;
+    id: string;
 }
 
 interface HomePageProps {
@@ -27,6 +27,8 @@ const tempImage = require("../../../assets/TempImage.png");
 
 const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
     const [projects, updateProjects] = useState<Project[]>([]);
+    const [videoUri, setVideoUri] = useState<string | null>(null);
+    const [projectId, setProjectId] = useState("");
 
     useEffect(() => {
         const fetchProjects = async () => {
@@ -38,7 +40,7 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
                     status: "Placeholder", // Placeholder value
                     progress: 0, // Placeholder value, adjust as needed
                     image: "Placeholder", // Placeholder value, adjust as needed
-                    downloadLink: project.downloadLink,
+                    id: project.id
                 }));
                 updateProjects(projectsMapped); // Update the state with the mapped projects
                 console.log(projects);
@@ -51,14 +53,24 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
         fetchProjects();
     }, []);
 
-    const handleDownloadPress = async (downloadLink: string) => {
-        console.log("Initiating download for:", downloadLink);
+    const handleProjectThumbnailPress = async (project_id: string) => {
         try {
-            // Call the download utility function directly with the download link
-            await downloadVideo(downloadLink);
+            const videoUri = await downloadEditedVideo(project_id);
+            setVideoUri(videoUri);
+            setProjectId(project_id);
         } catch (error) {
             console.error("Download failed:", error);
-            // Handle the error appropriately
+        }
+    };
+
+    const handleDownloadButtonPress = () => {
+        if (videoUri) {
+            const a = document.createElement("a");
+            a.href = videoUri;
+            a.download = "downloaded_video.mp4";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
         }
     };
 
@@ -67,29 +79,27 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
             <View>
                 <Text style={styles.greeting}>Hi {firstName},</Text>
                 <Text style={styles.intro}>Let's Make A Promo Video!</Text>
-            </View>
-            <View>
-                {projects.length === 0 ? (
-                    <View>
-                        <Image source={houseImage} style={styles.houseImage} />
-                        <Text style={styles.placeholderText}>
-                            Your projects will appear here.
-                        </Text>
-                    </View>
-                ) : (
-                    projects.map((project, index) => (
-                        <ProjectThumbnail
-                            key={index}
-                            onPress={() =>
-                                handleDownloadPress(project.downloadLink)
-                            }
-                            image={tempImage}
-                            title={project.address}
-                            status={"Processing"}
-                            progress={0.5}
-                        />
-                    ))
-                )}
+                <View style={styles.projectContainer}>
+                    {projects.length === 0 ? (
+                        <View>
+                            <Image source={houseImage} style={styles.houseImage} />
+                            <Text style={styles.placeholderText}>
+                                Your projects will appear here.
+                            </Text>
+                        </View>
+                        ) : (
+                        projects.map((project, index) => (
+                            <ProjectThumbnail
+                                key={index}
+                                onPress={() => handleProjectThumbnailPress(project.id)}
+                                image={tempImage}
+                                title={project.address}
+                                status={"Processing"}
+                                progress={0.5}
+                                />
+                            ))
+                        )}
+                </View>
             </View>
             <View>
                 <DashedButton
@@ -99,6 +109,19 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
                     onPress={onNewCampaignPress}
                 />
             </View>
+            {videoUri && (
+                <View>
+                    <VideoComponent
+                        title={"Edited Video for Project " + projectId}
+                        uri={videoUri}
+                    />
+                    <Button 
+                        label="Download Video" 
+                        onPress={handleDownloadButtonPress}
+                        iconName="download" 
+                    />
+                </View>
+            )}
         </View>
     );
 };
@@ -135,9 +158,10 @@ const styles = StyleSheet.create({
         marginBottom: 10,
     },
     projectContainer: {
-        marginBottom: 16,
-        alignItems: "center",
-        flexDirection: "row",
+        flexDirection: "row", 
+        flexWrap: "wrap", 
+        justifyContent: "space-evenly", 
+        marginHorizontal: 5, 
     },
     projectImage: {
         width: 100,

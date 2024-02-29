@@ -91,16 +91,21 @@ class GetRawUser(Resource):
 
     
 
-@upload_ns.route('/download/<upload_id>')
+@upload_ns.route('/download/<project_id>')
 class GetRawVid(Resource):
 #download endpoint for raw videos
-#TODO once the video editing is done have a different endpoint for the edited videos if nessecary
-    def get(self, upload_id):
+    def get(self, project_id):
         user = g.user
         if user is None:
             return {"message" : "Error user not logged in!"}, 401
         
-        upload = Raw.query.filter_by(raw_id=upload_id).first()
+        project = Project.query.filter_by(proj_id=project_id).first()
+        if (project is None):
+            return {'message' : f'Project {project_id} not found!'}, 404
+        elif(project.user_id != user.id):
+            return {'message' : 'Not authorized!'}, 401
+        
+        upload = Raw.query.filter_by(raw_id=project.raw_id).first()
         if upload is None:
             return {"message" : "Error upload not found!"}, 404
         
@@ -109,33 +114,28 @@ class GetRawVid(Resource):
         
         return send_file(os.path.join(os.path.dirname(current_app.root_path), upload.filepath), as_attachment=True)
     
-@upload_ns.route('/downloadEdited', methods=['GET'])
-@upload_ns.doc(params={'filePath': 'Path to the video file on the server'})
+@upload_ns.route('/downloadEdited/<project_id>')
 class GetEditedVid(Resource):
-    def get(self):
-        parser = reqparse.RequestParser()
-        parser.add_argument('filePath', type=str, help='Path to the video file on the server', required=True)
-        args = parser.parse_args()
-        file_path = args['filePath']
-
-        # Construct the full path to the file
-        # If your application is structured such that the 'instance' folder is at the root, 
-        # then you need to construct the path from the root_path.
-        # Adjust the path below if your files are in a different location.
-        full_path = os.path.join(current_app.root_path, '..', file_path)
-
-        # Check if the file exists before attempting to send it
-        if not os.path.isfile(full_path):
-            return {'message': 'File not found'}, 404
-
-        try:
-            return send_file(
-                path_or_file=full_path,
-                as_attachment=True,
-                mimetype='video/mp4'  # Assuming the file is an mp4 video
-            )
-        except Exception as e:
-            return {'message': str(e)}, 500
+#download endpoint for edited videos
+    def get(self, project_id):
+        user = g.user
+        if user is None:
+            return {"message" : "Error user not logged in!"}, 401
+        
+        project = Project.query.filter_by(proj_id=project_id).first()
+        if (project is None):
+            return {'message' : f'Project {project_id} not found!'}, 404
+        elif(project.user_id != user.id):
+            return {'message' : 'Not authorized!'}, 401
+        
+        upload = Raw.query.filter_by(raw_id=project.edited_id).first()
+        if upload is None:
+            return {"message" : "Error upload not found!"}, 404
+        
+        if upload.user != user:
+            return {"message" : "Error upload not owned by user!"}, 401
+        
+        return send_file(os.path.join(os.path.dirname(current_app.root_path), upload.filepath), as_attachment=True)
     
 @upload_ns.route('/delete/<upload_id>')
 class DeleteRaw(Resource):
