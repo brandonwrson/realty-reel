@@ -44,7 +44,6 @@ const ProjectThumbnail: React.FC<ProjectThumbnailProps> = ({
                 <Text style={styles.status}>
                     {status === "Processing" ? "Processing..." : status}
                 </Text>
-                `
             </TouchableOpacity>
         </View>
     );
@@ -54,6 +53,8 @@ const styles = StyleSheet.create({
     container: {
         width: "100%",
         padding: 10,
+        flex: 1,
+        flexWrap: "wrap",
     },
     image: {
         borderRadius: 10,
