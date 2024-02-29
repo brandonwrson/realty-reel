@@ -54,7 +54,6 @@ const styles = StyleSheet.create({
         width: "100%",
         padding: 10,
         flex: 1,
-        flexWrap: "wrap",
     },
     image: {
         borderRadius: 10,
