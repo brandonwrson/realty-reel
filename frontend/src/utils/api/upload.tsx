@@ -46,19 +46,50 @@ export const uploadVideo = async (projectId: string, uri: string) => {
     }
 };
 
-export const downloadEditedVideo = async (project_id: string) => 
-{
+export const downloadVideo = async (baseFilePath: string) => {
     try {
-        const response = await apiService.get(`/downloadEdited/${project_id}`, {
-            responseType: 'arraybuffer',
-        });
-        const base64 = btoa(
-            new Uint8Array(response.data).reduce((data, byte) => data + String.fromCharCode(byte), '')
-        );
-        const videoUri = `data:video/mp4;base64,${base64}`;
-        return videoUri;
+        const filePath = "./" + baseFilePath;
+        // Determine the platform
+        if (Platform.OS === "web") {
+            console.log("Downloading Video");
+            // Make a GET request to the new API endpoint
+
+            const response = await apiService.get(
+                `/downloadEdited`, // Adjusted endpoint
+                {
+                    params: { filePath }, // Include filePath as a query parameter
+                    responseType: "blob", // Important for handling the binary data
+                }
+            );
+
+            // Create a URL for the blob
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement("a");
+            link.href = url;
+            link.setAttribute("download", "video.mp4"); // Set the file name for the download
+            document.body.appendChild(link);
+            link.click();
+
+            // Clean up and remove the link
+            link.parentNode?.removeChild(link);
+            window.URL.revokeObjectURL(url);
+        } else if (Platform.OS === "ios" || Platform.OS === "android") {
+            // You would use FileSystem.downloadAsync to handle the download
+            const fileUri = FileSystem.documentDirectory + "video.mp4";
+            // Construct the full API URL with the query parameter for filePath
+            const apiURL =
+                API_BASE_URL +
+                `/downloadEdited?filePath=${encodeURIComponent(filePath)}`;
+            const response = await FileSystem.downloadAsync(apiURL, fileUri);
+
+            if (response.status !== 200) {
+                throw new Error("Failed to download video");
+            }
+
+            return fileUri;
+        }
     } catch (error) {
-        console.error("Error editing video:", error);
+        console.error("Error downloading video:", error);
         throw error;
     }
 };
