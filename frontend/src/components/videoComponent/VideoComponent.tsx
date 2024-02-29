@@ -38,7 +38,6 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: "center",
         alignItems: "center",
-        margin: 20,
     },
     internalVideo: {
         width: "100%",
@@ -46,6 +45,8 @@ const styles = StyleSheet.create({
     },
     video: {
         alignSelf: "center",
+        width: "25%",
+        height: "75%",
         maxHeight: 600,
         ...(Platform.OS === 'web' && { minWidth: 300 }), // Apply minHeight only on the web
         aspectRatio: 9 / 16,
