@@ -20,10 +20,14 @@ export type ProjectData = {
     desc: string;
 };
 
-export const createProject = async () => {
+export const createProject = async (proj_name: string) => {
     try {
         console.log("Creating Project");
-        const response = await apiService.post("/create");
+        const queryParams = new URLSearchParams({
+            proj_name: proj_name,
+        });
+
+        const response = await apiService.post(`/create?${queryParams}`);
         return response.data;
     } catch (error) {
         console.error("Error creating project:", error);

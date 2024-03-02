@@ -8,7 +8,7 @@ import VideoComponent from "../videoComponent/VideoComponent";
 import Button from "../input/buttons/Button";
 
 interface Project {
-    address: string;
+    name: string;
     status: string;
     progress: number;
     image: string;
@@ -29,6 +29,7 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
     const [projects, updateProjects] = useState<Project[]>([]);
     const [videoUri, setVideoUri] = useState<string | null>(null);
     const [projectId, setProjectId] = useState("");
+    const [projectName, setProjectName] = useState("");
 
     useEffect(() => {
         const fetchProjects = async () => {
@@ -36,7 +37,7 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
                 const fetchedProjects = await getAllProjects();
                 console.log(fetchedProjects);
                 const projectsMapped = fetchedProjects.map((project: any) => ({
-                    address: project.address1, // Map address1 from the fetched project to address
+                    name: project.name, 
                     status: "Placeholder", // Placeholder value
                     progress: 0, // Placeholder value, adjust as needed
                     image: "Placeholder", // Placeholder value, adjust as needed
@@ -87,18 +88,18 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
                                 Your projects will appear here.
                             </Text>
                         </View>
-                        ) : (
+                    ) : (
                         projects.map((project, index) => (
                             <ProjectThumbnail
                                 key={index}
                                 onPress={() => handleProjectThumbnailPress(project.id)}
                                 image={tempImage}
-                                title={project.address}
+                                title={project.name}
                                 status={"Processing"}
                                 progress={0.5}
-                                />
-                            ))
-                        )}
+                            />
+                        ))
+                    )}
                 </View>
             </View>
             <View>
@@ -112,7 +113,7 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
             {videoUri && (
                 <View>
                     <VideoComponent
-                        title={"Edited Video for Project " + projectId}
+                        title={"Project " + projectId + " Edited Video"}
                         uri={videoUri}
                     />
                     <Button 
