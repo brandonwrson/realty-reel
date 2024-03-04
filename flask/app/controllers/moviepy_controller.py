@@ -159,7 +159,8 @@ def videoEdit(clips, project, local_dir):
     bucket_name = "realtyreel-public-images"
     print("Generating subtitles...")
 
-    text = "$"+str(round(project.rent,2))
+    text = project.address1 + " " + project.address2 + "\n" + project.city + " " + project.state + " " + str(project.zip) + "\n" + str(project.numbeds) + " bedrooms " + str(project.numbath) + " bathrooms\n" + "$"+str(round(project.rent,2))
+
 
     for x in clips:
 
@@ -182,7 +183,7 @@ def videoEdit(clips, project, local_dir):
         # Generate subtitles through S3 url and using OpenAI
         image_url = f"https://{bucket_name}.s3.us-west-1.amazonaws.com/{filename}"
         
-        txt_clip2 = TextClip(text, font='Arial', fontsize=50, color='white', method="caption",size=video.size).set_position((0,-0.4), relative=True).set_duration(real_clip.duration)
+        txt_clip2 = TextClip(text, font='Arial', fontsize=24, color='white', method="caption",size=video.size).set_position((0,-0.4), relative=True).set_duration(real_clip.duration)
 
         if x[0] != "Speed":
             subtitle = generate_completion(image_url).message.content
