@@ -107,6 +107,7 @@ class Project(Base):
     user_id = Column(Integer, ForeignKey('users.user_id'))
     raw_id = Column(String(64), ForeignKey('uploads.raw_id'))
     edited_id = Column(String(64), ForeignKey('uploads.raw_id'))
+    proj_name = Column(String(100))
     address1 = Column(String(46))
     address2 = Column(String(46))
     city = Column(String(50))
@@ -121,10 +122,11 @@ class Project(Base):
     desc = Column(String(1000))
 
 
-    def __init__(self, user_id, address1=None, address2=None, city=None, state=None, zip=None, country=None, housetype=None, numbeds=None, numbath=None, sqrfoot=None, rent=None, desc=None):
+    def __init__(self, user_id, proj_name=None, address1=None, address2=None, city=None, state=None, zip=None, country=None, housetype=None, numbeds=None, numbath=None, sqrfoot=None, rent=None, desc=None):
         self.user_id = user_id
         self.raw_id = None
         self.edited_id = None
+        self.proj_name = proj_name
         self.address1 = address1
         self.address2 = address2
         self.city = city
@@ -142,7 +144,7 @@ class Project(Base):
         return json.dumps(self.json())
         
     def json(self):
-        return {'id' : self.proj_id, 'user' : self.user_id, 'raw' : self.raw_id, 'edited' : self.edited_id, 'address1' : self.address1, 'address2' : self.address2, 'city' : self.city,
+        return {'id' : self.proj_id, 'user' : self.user_id, 'raw' : self.raw_id, 'edited' : self.edited_id, 'name': self.proj_name, 'address1' : self.address1, 'address2' : self.address2, 'city' : self.city,
                  'state' : self.state, 'zip' : self.zip, 'country' : self.country, 'housetype' : self.housetype, 'numbeds' : self.numbeds,
                    'numbath' : self.numbath, 'sqrfoot' : self.sqrfoot, 'rent' : self.rent, 'desc' : self.desc}
 

@@ -30,10 +30,9 @@ const CreateCampaign = ({ onHomePagePress }: CreateCampaignProps) => {
         setCurrentStep(currentStep + 1);
     };
 
-    const handleInitialProjectCreation = async () => {
+    const handleInitialProjectCreation = async (proj_name: string) => {
         try {
-            // Call createProject with no values to retrieve project ID
-            const projectResponse = await createProject();
+            const projectResponse = await createProject(proj_name);
             const { message, proj_id, user_id } = projectResponse;
             setProjectId(proj_id);
             console.log("Project Id:", proj_id);
@@ -55,7 +54,7 @@ const CreateCampaign = ({ onHomePagePress }: CreateCampaignProps) => {
                         validationSchema={campaignSchema}
                         onSubmit={(values) => {
                             setTitle(values.campaignName);
-                            handleInitialProjectCreation();
+                            handleInitialProjectCreation(values.campaignName);
                             handleNextStep();
                         }}
                     >
