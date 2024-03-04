@@ -19,7 +19,7 @@ from flask import (
 
 def edit_video(upload, project, tags):
     clips = parseJSON(upload.labels, project, tags)
-    out_path = videoEdit(clips, upload.filepath)
+    out_path = videoEdit(clips, project, upload.filepath)
     return out_path
 
 def parseJSON(data, project, userTags):
@@ -140,7 +140,7 @@ def parseJSON(data, project, userTags):
 
     return all_clips    
 
-def videoEdit(clips, local_dir):
+def videoEdit(clips, project, local_dir):
 
     video = VideoFileClip(local_dir)
 
@@ -155,22 +155,21 @@ def videoEdit(clips, local_dir):
         video = vfx.crop(video, x1=(resolution[0]-(resolution[0]*(9/16)))/2, y1=0, width=resolution[1]*(9/16), height=resolution[1])
 
     # Add clips to list of subclips
-    subclips = []
-    subtitles = []
     composite_clips = []
     bucket_name = "realtyreel-public-images"
     print("Generating subtitles...")
+
+    text = project.address1 + " " + project.address2 + "\n" + project.city + " " + project.state + " " + str(project.zip) + "\n" + str(project.numbeds) + " bedrooms " + str(project.numbath) + " bathrooms\n" + "$"+str(round(project.rent,2))
+
+
     for x in clips:
 
         # Out of scope of else so it can be used in subtitles section
         real_clip = video.subclip(x[1] / 1000,x[2] / 1000)
 
         if x[0] == "Speed":
-            #temp_clip = video.subclip(x[1] / 1000,x[2] / 1000)
             real_clip = real_clip.fx(vfx.speedx, 8.0)
-            subclips.append(real_clip)
-        else:
-            subclips.append(real_clip) # converts ms to s rounded down
+
         middle_timestamp = (x[1] + x[2]) / 2 / 1000
         frame = video.get_frame(middle_timestamp)
         # Convert image to PNG
@@ -183,6 +182,9 @@ def videoEdit(clips, local_dir):
         upload_to_s3(bucket_name=bucket_name, object_filename=filename, image=img_byte_arr)
         # Generate subtitles through S3 url and using OpenAI
         image_url = f"https://{bucket_name}.s3.us-west-1.amazonaws.com/{filename}"
+        
+        txt_clip2 = TextClip(text, font='Arial', fontsize=24, color='white', method="caption",size=video.size).set_position((0,-0.4), relative=True).set_duration(real_clip.duration)
+
         if x[0] != "Speed":
             subtitle = generate_completion(image_url).message.content
             
@@ -193,13 +195,13 @@ def videoEdit(clips, local_dir):
             # 0->1 in y axis pushes it down
             # 0 in x axis seems to center it
             txt_clip = TextClip(subtitle, font='Arial', fontsize=24, color='white', method="caption",size=video.size).set_position((0,0.4), relative=True).set_duration(real_clip.duration)
-        
-            subtitles.append(subtitle)
+
             # Concat clips
-            composite_clip = CompositeVideoClip([real_clip, txt_clip])
+            composite_clip = CompositeVideoClip([real_clip, txt_clip, txt_clip2])
             composite_clips.append(composite_clip)
         else:
-            composite_clips.append(real_clip)
+            composite_clip = CompositeVideoClip([real_clip, txt_clip2])
+            composite_clips.append(composite_clip)
         
         
         # Delete from S3
