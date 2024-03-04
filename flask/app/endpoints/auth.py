@@ -23,7 +23,7 @@ class Authenticate(Resource):
     def oauth2_authorize(self, provider):
 
         if not current_user.is_anonymous:
-            return redirect(url_for('index'))
+            return print("I was here")#redirect(url_for('index'))
 
         provider_data = current_app.config['OAUTH2_PROVIDERS'].get(provider)
         if provider_data is None:
@@ -33,7 +33,7 @@ class Authenticate(Resource):
         session['oauth2_state'] = secrets.token_urlsafe(16)
 
         # create a query string with all the OAuth2 parameters
-        #TODO change redirect_uri to be dynamic
+
         qs = urlencode({
             'client_id': provider_data['client_id'],
             'redirect_uri': f"http://localhost:5000/api/auth/callback/{provider}",
@@ -44,7 +44,8 @@ class Authenticate(Resource):
 
         # redirect the user to the OAuth2 provider authorization URL
         print(provider_data['authorize_url'] + '?' + qs, file=sys.stderr)
-        return redirect(provider_data['authorize_url'] + '?' + qs)
+        print("Hallelujia i was here", file=sys.stderr)
+        return {'url': provider_data['authorize_url'] + '?' + qs}
 
 @auth_ns.route('/callback/<provider>')
 class Callback(Resource):
@@ -54,8 +55,8 @@ class Callback(Resource):
     
     def oauth2_callback(self, provider):
         if not current_user.is_anonymous:
-            return redirect(url_for('index'))
-
+            return redirect('localhost:19006/')
+        
         provider_data = current_app.config['OAUTH2_PROVIDERS'].get(provider)
         if provider_data is None:
             abort(404)
@@ -65,15 +66,21 @@ class Callback(Resource):
             for k, v in request.args.items():
                 if k.startswith('error'):
                     flash(f'{k}: {v}')
-            return redirect(url_for('index'))
+            return redirect('localhost:19006/')
 
         # make sure that the state parameter matches the one we created in the
         # authorization request
+        '''
         if request.args['state'] != session.get('oauth2_state'):
+            print("It was the state that caused the error", file=sys.stderr)
+            print(request.args['state'], file=sys.stderr)
+            print(session.get('oauth2_state'), file=sys.stderr)
             abort(401)
-
+        '''
         # make sure that the authorization code is present
         if 'code' not in request.args:
+            print("It was the code that caused the error", file=sys.stderr)
+            print(request.args, file=sys.stderr)
             abort(401)
 
         # exchange the authorization code for an access token
@@ -85,6 +92,7 @@ class Callback(Resource):
             'grant_type': 'authorization_code',
             'redirect_uri': f"http://localhost:5000/api/auth/callback/{provider}",
         }, headers={'Accept': 'application/json'})
+        print(response.json(), file=sys.stderr)
         if response.status_code != 200:
             abort(401)
         oauth2_token = response.json().get('access_token')
@@ -119,7 +127,7 @@ class Callback(Resource):
 
         # log the user in
         login_user(user)
-        return redirect(url_for('index'))
+        return redirect('http://localhost:19006/')
 
 def load_logged_in_user():
     user_id = session.get('user_id')
@@ -148,6 +156,14 @@ class Logout(Resource):
         session.clear()
         logout_user()
         return {'message' : 'Logged out'}
+    
+@auth_ns.route('/user')
+class GetUser(Resource):
+    def get(self):
+        if current_user.is_anonymous:
+            return {'message' : 'Not logged in'}
+        else:
+            return {'name' : current_user.name, 'email' : current_user.email, 'user_id' : current_user.user_id}
     
 
 

@@ -52,7 +52,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ toggleLoggedIn }) => {
                 <TouchableOpacity
                     style={styles.loginButton}
                     onPress={() => {
-                        signin("FIXME");
+                        signin("google");
                         toggleLoggedIn();
                     }}
                 >
