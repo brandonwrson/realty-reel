@@ -1,9 +1,11 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { StyleSheet, View, Animated, Dimensions, Text } from "react-native";
 import HomePage from "./src/components/views/homePage";
 import CreateCampaign from "./src/components/views/createCampaign";
 import LoginPage from "./src/components/views/loginPage";
 import { UploadProvider } from "./src/contexts/UploadContext";
+import { getUser } from "./src/utils/api/auth";
+import Cookies from 'js-cookie'
 
 const screenHeight = Dimensions.get("window").height; // Get the screen height
 import {
@@ -23,11 +25,65 @@ export default function App() {
     const [currentStep, setCurrentStep] = useState(1);
     const [loggedIn, setLoggedIn] = useState(false);
     const [loginPageVisibility, setLoginPageVisibility] = useState(true);
+    const [currentUser, setCurrentUser] = useState('');
 
     // Refs for animated values
     const loginOffset = useRef(new Animated.Value(0)).current;
     const homeOffset = useRef(new Animated.Value(screenHeight)).current; // Start off-screen
+    useEffect(() => {
+        const checkCookie = async () => {
+            const cookie = Cookies.get('name');
+            if (cookie === undefined) {
+                console.log("User is undefined");
+                setCurrentUser('');
+                setLoggedIn(false);
+            } else {
+                console.log("User is logged in");
+                setCurrentUser(cookie);
+                setLoggedIn(true);
+            }
 
+        }
+        checkCookie();
+    }, []);
+
+    /*
+    useEffect(() => {
+        const fetchData = async () => {
+          try {
+            const result = await getUser();
+            console.log("Result: ", result);
+            if (result === undefined) {
+                console.log("User is undefined");
+                setCurrentUser('');
+            } else if (Object.keys(result).length === 1) {
+                console.log("User not logged in");
+                setCurrentUser('');
+            }
+            else {
+                console.log("User is logged in");
+                setCurrentUser(result.name);
+            }
+            setCurrentUser(result);
+          } catch (error) {
+            console.log("Error fetching data: ", error);
+          } finally {
+            console.log("Current User: ", currentUser);
+            if (currentUser === '') {
+              setLoggedIn(false);
+              console.log("setting logged in to false")
+            }
+            else {
+              setLoggedIn(true);
+              console.log("setting logged in to true")
+            }
+          }
+        };
+        
+        fetchData();
+        console.log(currentUser);
+    }, []);
+    */
     const goToCreateCampaign = () => {
         setCurrentStep(2);
     };
@@ -78,7 +134,7 @@ export default function App() {
 
     return (
         <View style={styles.container}>
-            {loginPageVisibility && (
+            {!loggedIn && (
                 <Animated.View
                     style={[
                         styles.loginContainer,
@@ -98,8 +154,8 @@ export default function App() {
             >
                 {currentStep === 1 && (
                     <HomePage
-                        firstName="Jacob"
-                        userId="1"
+                        firstName= {Cookies.get('name')}
+                        userId={Cookies.get('user_id')}
                         onNewCampaignPress={goToCreateCampaign}
                     />
                 )}

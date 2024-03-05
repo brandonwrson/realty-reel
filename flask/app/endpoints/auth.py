@@ -1,8 +1,9 @@
 from flask_restx import Resource
-from flask import current_app, redirect, url_for, session, abort, flash
+from flask import current_app, redirect, url_for, session, abort, flash, make_response
 from flask_login import current_user, login_user, logout_user
 from urllib.parse import urlencode
 from app.namespaces import auth_ns
+
 import sys
 import secrets
 import requests
@@ -126,14 +127,20 @@ class Callback(Resource):
                             'user_id' : user.user_id}, file=sys.stderr)
 
         # log the user in
-        login_user(user)
-        return redirect('http://localhost:19006/')
+        login_user(user, remember=True)
+        resp = make_response(redirect('http://localhost:19006/'))
+        resp.set_cookie('user_id', str(user.user_id))
+        resp.set_cookie('name', user.name)
+        resp.set_cookie('email', user.email)
+        return resp
+
 
 def load_logged_in_user():
     user_id = session.get('user_id')
 
     if user_id is None:
         g.user = None
+        #current_user = None
         
         # TODO: remove this once we have a login page
         session['user_id'] = 1
@@ -160,12 +167,14 @@ class Logout(Resource):
 @auth_ns.route('/user')
 class GetUser(Resource):
     def get(self):
-        if current_user.is_anonymous:
+        load_logged_in_user()
+        if current_user.is_authenticated == False:
             return {'message' : 'Not logged in'}
         else:
             return {'name' : current_user.name, 'email' : current_user.email, 'user_id' : current_user.user_id}
-    
-
-
-    
-
+'''      
+@auth_ns.route('/isAuthenticated')
+@auth_ns.doc(params={'user_id' : 'User ID'})
+class IsAuthenticated(Resource):
+    def get(self):
+'''

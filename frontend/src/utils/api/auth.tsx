@@ -41,6 +41,9 @@ export const getUser = async () => {
     try {
         console.log("Getting User");
         const response = await apiService.get("/api/auth/user");
+        console.log("1")
+        console.log(response.data);
+        console.log("2")
         return response.data;
     } catch (error) {
         throw error;

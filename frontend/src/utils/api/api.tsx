@@ -1,1 +1,1 @@
-export const API_BASE_URL = "http://127.0.0.1:5000"; // Replace with your API base URL
+export const API_BASE_URL = "http://localhost:5000"; // Replace with your API base URL

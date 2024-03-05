@@ -53,7 +53,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ toggleLoggedIn }) => {
                     style={styles.loginButton}
                     onPress={() => {
                         signin("google");
-                        toggleLoggedIn();
+                        //toggleLoggedIn();
                     }}
                 >
                     <Text style={styles.loginButtonText}>Log In</Text>
