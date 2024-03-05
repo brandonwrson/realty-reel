@@ -37,8 +37,8 @@ export const createProject = async (proj_name: string) => {
 
 export const deleteProject = async (id: string) => {
     try {
-        console.log("Deleting Project");
-        const response = await apiService.delete(`/delete/${id}`);
+        console.log("Deleting Project:", id);
+        const response = await apiService.delete(`/delete?proj_id=${id}`);
         return response.data;
     } catch (error) {
         throw error;

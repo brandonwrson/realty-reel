@@ -1,48 +1,71 @@
-import React, { useState } from "react";
+import React from "react";
 import {
     View,
     Text,
     StyleSheet,
     ImageBackground,
     TouchableOpacity,
+    ActivityIndicator,
 } from "react-native";
 import { Bar as ProgressBar } from "react-native-progress";
+import FontAwesome from "react-native-vector-icons/FontAwesome";
 
 interface ProjectThumbnailProps {
     image: string;
+    id: string;
     title?: string;
     progress?: number; // Between 0 and 1
     status?: string;
     onPress?: () => void;
+    onDelete?: () => void;
     errors?: any;
 }
 
 const ProjectThumbnail: React.FC<ProjectThumbnailProps> = ({
     image,
+    id,
     title,
     progress,
     status,
     onPress,
+    onDelete,
 }) => {
+    const isProcessing = status === "Processing";
+
     return (
         <View style={styles.container}>
             <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
-                <ImageBackground source={{ uri: image }} style={styles.image}>
-                    {status === "Processing" && (
-                        <View style={styles.overlay}>
-                            <ProgressBar
-                                progress={progress}
-                                style={styles.progressBar}
-                                width={null}
-                                height={3}
-                                unfilledColor="#D9D9D9"
-                            />
+                <ImageBackground
+                    source={{ uri: image }}
+                    style={[
+                        styles.image,
+                        isProcessing ? { opacity: 0.5 } : { opacity: 1 },
+                    ]}
+                    resizeMode="cover"
+                >
+                    {isProcessing && (
+                        <View style={styles.spinnerContainer}>
+                            <ActivityIndicator size="large" color="#FFF" />
                         </View>
                     )}
+                    <View style={styles.deleteIcon}>
+                        <TouchableOpacity onPress={onDelete}>
+                            <FontAwesome name="trash" size={30} color="#FFF" />
+                        </TouchableOpacity>
+                    </View>
+                    <View style={styles.overlay}>
+                        <ProgressBar
+                            progress={progress}
+                            style={styles.progressBar}
+                            width={null}
+                            height={3}
+                            unfilledColor="#D9D9D9"
+                        />
+                    </View>
                 </ImageBackground>
                 <Text style={styles.title}>{title}</Text>
                 <Text style={styles.status}>
-                    {status === "Processing" ? "Processing..." : status}
+                    {isProcessing ? "Processing..." : status}
                 </Text>
             </TouchableOpacity>
         </View>
@@ -57,7 +80,6 @@ const styles = StyleSheet.create({
     },
     image: {
         borderRadius: 10,
-        resizeMode: "cover",
         overflow: "hidden",
         aspectRatio: 1,
     },
@@ -67,6 +89,21 @@ const styles = StyleSheet.create({
     },
     status: {
         color: "white",
+    },
+    spinnerContainer: {
+        position: "absolute",
+        left: 0,
+        right: 0,
+        top: 0,
+        bottom: 0,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "transparent",
+    },
+    deleteIcon: {
+        position: "absolute",
+        top: 10,
+        right: 10,
     },
     progressBar: {
         width: "90%",
