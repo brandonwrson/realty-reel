@@ -161,6 +161,9 @@ def videoEdit(clips, project, local_dir):
 
     text = project.address1 + " " + project.address2 + "\n" + project.city + " " + project.state + " " + str(project.zip) + "\n" + str(project.numbeds) + " bedrooms " + str(project.numbath) + " bathrooms\n" + "$"+str(round(project.rent,2))
 
+    font_size = resolution[1] * 24 / 720
+    font_size = round(font_size)
+    print(font_size)
 
     for x in clips:
 
@@ -183,7 +186,7 @@ def videoEdit(clips, project, local_dir):
         # Generate subtitles through S3 url and using OpenAI
         image_url = f"https://{bucket_name}.s3.us-west-1.amazonaws.com/{filename}"
         
-        txt_clip2 = TextClip(text, font='Arial', fontsize=24, color='white', method="caption",size=video.size).set_position((0,-0.4), relative=True).set_duration(real_clip.duration)
+        txt_clip2 = TextClip(text, font='Arial', fontsize=font_size, color='white', method="caption",size=video.size).set_position((0,-0.4), relative=True).set_duration(real_clip.duration)
 
         if x[0] != "Speed":
             subtitle = generate_completion(image_url).message.content
@@ -194,7 +197,7 @@ def videoEdit(clips, project, local_dir):
             # Generate subtitles
             # 0->1 in y axis pushes it down
             # 0 in x axis seems to center it
-            txt_clip = TextClip(subtitle, font='Arial', fontsize=24, color='white', method="caption",size=video.size).set_position((0,0.4), relative=True).set_duration(real_clip.duration)
+            txt_clip = TextClip(subtitle, font='Arial', fontsize=font_size, color='white', method="caption",size=video.size).set_position((0,0.4), relative=True).set_duration(real_clip.duration)
 
             # Concat clips
             composite_clip = CompositeVideoClip([real_clip, txt_clip, txt_clip2])
