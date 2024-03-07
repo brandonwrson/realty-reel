@@ -105,7 +105,7 @@ const TagSelection: React.FC<TagSelectionProps> = ({
             </View>
             <View>
                 <Button
-                    enabled={formik.isValid}
+                    enabled={!uploading}
                     label="Next"
                     size="small"
                     onPress={formik.handleSubmit}
