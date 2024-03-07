@@ -78,40 +78,33 @@ export default function App() {
 
     return (
         <View style={styles.container}>
-            {loginPageVisibility && (
-                <Animated.View
-                    style={[
-                        styles.loginContainer,
-                        {
-                            transform: [{ translateY: loginOffset }],
-                        },
-                    ]}
-                >
-                    <LoginPage toggleLoggedIn={toggleLoggedIn} />
-                </Animated.View>
-            )}
-            <Animated.View
-                style={[
-                    styles.pageContainer,
-                    { transform: [{ translateY: homeOffset }] },
-                ]}
-            >
-                {currentStep === 1 && (
-                    <HomePage
-                        firstName="Jacob"
-                        userId="1"
-                        onNewCampaignPress={goToCreateCampaign}
+            {!loggedIn ? (
+                <View style={styles.loginContainer}>
+                    <LoginPage 
+                        toggleLoggedIn={toggleLoggedIn} 
                     />
-                )}
-                {currentStep === 2 && (
-                    <UploadProvider>
-                        <CreateCampaign onHomePagePress={goToHomePage} />
-                    </UploadProvider>
-                )}
-            </Animated.View>
+                </View>
+            ) : (
+                <View style={styles.pageContainer}>
+                    {currentStep === 1 && (
+                            <HomePage
+                                firstName="Jacob"
+                                userId="1"
+                                onNewCampaignPress={goToCreateCampaign}
+                            />
+                        
+                    )}
+                    {currentStep === 2 && (
+                        <UploadProvider>
+                            <CreateCampaign onHomePagePress={goToHomePage} />
+                        </UploadProvider>
+                    )}
+                </View>
+            )}
         </View>
     );
 }
+
 
 const styles = StyleSheet.create({
     container: {
