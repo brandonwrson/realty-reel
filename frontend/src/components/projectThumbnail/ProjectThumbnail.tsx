@@ -30,7 +30,7 @@ const ProjectThumbnail: React.FC<ProjectThumbnailProps> = ({
     onPress,
     onDelete,
 }) => {
-    const isProcessing = status === "Processing";
+    const isProcessing = status !== "Complete";
 
     return (
         <View style={styles.container}>
@@ -53,20 +53,30 @@ const ProjectThumbnail: React.FC<ProjectThumbnailProps> = ({
                             <FontAwesome name="trash" size={30} color="#FFF" />
                         </TouchableOpacity>
                     </View>
-                    <View style={styles.overlay}>
-                        <ProgressBar
-                            progress={progress}
-                            style={styles.progressBar}
-                            width={null}
-                            height={3}
-                            unfilledColor="#D9D9D9"
-                        />
-                    </View>
+                    {status !== "Complete" ? (
+                        <View style={styles.overlay}>
+                            <ProgressBar
+                                progress={
+                                    status === "Processing"
+                                        ? 0.25
+                                        : status === "Generating Subtitles"
+                                        ? 0.5
+                                        : status === "Editing Video"
+                                        ? 0.9
+                                        : 0
+                                }
+                                style={styles.progressBar}
+                                width={null}
+                                height={3}
+                                unfilledColor="#D9D9D9"
+                            />
+                        </View>
+                    ) : (
+                        <></>
+                    )}
                 </ImageBackground>
                 <Text style={styles.title}>{title}</Text>
-                <Text style={styles.status}>
-                    {isProcessing ? "Processing..." : status}
-                </Text>
+                <Text style={styles.status}>{status}</Text>
             </TouchableOpacity>
         </View>
     );

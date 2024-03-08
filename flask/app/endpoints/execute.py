@@ -73,9 +73,6 @@ class EditVideo(Resource):
         project = Project.query.filter_by(proj_id=proj_id).first()
         if project is None:
             return {"message": "Error project not found!"}, 404
-
-        # Update the status of the project to "Generating Subtitles"
-        project.status = "Generating Subtitles"
         
         raw_id = project.raw_id
         upload = Raw.query.filter_by(raw_id=raw_id).first()

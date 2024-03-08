@@ -11,6 +11,7 @@ from app.controllers.rekognition_controller import upload_to_s3
 from app.models import Project
 from moviepy.editor import *
 import moviepy.video.fx.all as vfx
+from app.ext.db import db_session
 
 from app.controllers.openai_controller import generate_completion
 from app.helpers.aws_helpers import delete_from_s3
@@ -146,12 +147,19 @@ def videoEdit(clips, project, local_dir):
     video = VideoFileClip(local_dir)
 
     resolution = video.size
-        
 
+    project = Project.query.filter_by(proj_id=project.proj_id).first()
+    if project is None:
+        return {"message": "Error project not found!"}, 404
+    
+    
+        
     # Add clips to list of subclips
     composite_clips = []
     bucket_name = "realtyreel-public-images"
     print("Generating subtitles...")
+    project.status = "Generating Subtitles"
+    db_session.commit()
 
     text = project.address1 + " " + project.address2 + "\n" + project.city + " " + project.state + " " + str(project.zip) + "\n" + str(project.numbeds) + " bedrooms " + str(project.numbath) + " bathrooms\n" + "$"+str(round(project.rent,2))
 
@@ -204,12 +212,12 @@ def videoEdit(clips, project, local_dir):
         # Delete from S3
         delete_from_s3(filename, bucket_name=bucket_name)
 
-    project = Project.query.filter_by(proj_id=project.proj_id).first()
-    if project is None:
-        return {"message": "Error project not found!"}, 404
+    
 
-        # Update the status of the project to "Editing Video"
+    # Update the status of the project to "Editing Video"
     project.status = "Editing Video"
+    db_session.commit()
+    print("Editing Video")
 
     # Concatenate clips
     final_clip = concatenate_videoclips(composite_clips)
@@ -226,5 +234,8 @@ def videoEdit(clips, project, local_dir):
     if not os.path.exists(os.path.dirname(local_dir)):
             os.makedirs(os.path.dirname(local_dir))
     final_clip.write_videofile(local_dir, codec='libx264', audio_codec='aac', fps=24, threads=4)
+
+    project.status = "Complete"
+    db_session.commit()
     
     return local_dir

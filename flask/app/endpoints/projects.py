@@ -57,7 +57,7 @@ class ProjCreate(Resource):
         desc = args['desc']
         status = args['status']
         error = None
-        project = Project(userId, proj_name, addr1, addr2, city, state, zip, country, housetype, numbeds, numbath, sqrfoot, rent, desc, status)
+        project = Project(userId, proj_name, addr1, addr2, city, state, zip, country, housetype, numbeds, numbath, sqrfoot, rent, desc, "Processing")
         db_session.add(project)
         db_session.commit()
         if error is None and project is not None:
