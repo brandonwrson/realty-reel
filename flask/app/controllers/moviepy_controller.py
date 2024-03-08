@@ -144,15 +144,8 @@ def videoEdit(clips, project, local_dir):
 
     video = VideoFileClip(local_dir)
 
-    # If vertical video, ensure it outputs as vertical
-    if video.rotation == 90:
-        video = video.resize(video.size[::-1])
-        video.rotation = 0
-
-    elif video.rotation == 0:
-        resolution = video.size
-        print(resolution)
-        video = vfx.crop(video, x1=(resolution[0]-(resolution[0]*(9/16)))/2, y1=0, width=resolution[1]*(9/16), height=resolution[1])
+    resolution = video.size
+        
 
     # Add clips to list of subclips
     composite_clips = []
