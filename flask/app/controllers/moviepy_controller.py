@@ -8,6 +8,7 @@ import io
 from PIL import Image
 import numpy as np
 from app.controllers.rekognition_controller import upload_to_s3
+from app.models import Project
 from moviepy.editor import *
 import moviepy.video.fx.all as vfx
 
@@ -202,6 +203,13 @@ def videoEdit(clips, project, local_dir):
         
         # Delete from S3
         delete_from_s3(filename, bucket_name=bucket_name)
+
+    project = Project.query.filter_by(proj_id=project.proj_id).first()
+    if project is None:
+        return {"message": "Error project not found!"}, 404
+
+        # Update the status of the project to "Editing Video"
+    project.status = "Editing Video"
 
     # Concatenate clips
     final_clip = concatenate_videoclips(composite_clips)
