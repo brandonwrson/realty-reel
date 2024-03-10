@@ -220,7 +220,7 @@ def videoEdit(clips, project, local_dir):
         if count >= 1:
             delete_from_s3(filename, bucket_name=bucket_name)
         # else:
-        #     pass to frontend, do something
+            # pass image_url to frontend from here
         
     
 
