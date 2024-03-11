@@ -107,6 +107,7 @@ class Project(Base):
     user_id = Column(Integer, ForeignKey('users.user_id'))
     raw_id = Column(String(64), ForeignKey('uploads.raw_id'))
     edited_id = Column(String(64), ForeignKey('uploads.raw_id'))
+    img_link = Column(String(120))
     proj_name = Column(String(100))
     address1 = Column(String(46))
     address2 = Column(String(46))
@@ -139,12 +140,13 @@ class Project(Base):
         self.sqrfoot = sqrfoot
         self.rent = rent
         self.desc = desc
+        self.img_link = None
 
     def __repr__(self):
         return json.dumps(self.json())
         
     def json(self):
-        return {'id' : self.proj_id, 'user' : self.user_id, 'raw' : self.raw_id, 'edited' : self.edited_id, 'name': self.proj_name, 'address1' : self.address1, 'address2' : self.address2, 'city' : self.city,
+        return {'id' : self.proj_id, 'user' : self.user_id, 'raw' : self.raw_id, 'edited' : self.edited_id, 'img_link' : self.img_link, 'name': self.proj_name, 'address1' : self.address1, 'address2' : self.address2, 'city' : self.city,
                  'state' : self.state, 'zip' : self.zip, 'country' : self.country, 'housetype' : self.housetype, 'numbeds' : self.numbeds,
                    'numbath' : self.numbath, 'sqrfoot' : self.sqrfoot, 'rent' : self.rent, 'desc' : self.desc}
 

@@ -81,7 +81,7 @@ class EditVideo(Resource):
         
         print("Editing video...")
         tags = args['tags'].split(',')
-        out_path = edit_video(upload, project, tags)
+        out_path, img_link = edit_video(upload, project, tags)
         
         print("Sending edited video...")
         
@@ -93,6 +93,7 @@ class EditVideo(Resource):
         edited_video = Raw(hash=edited_id, user=user, filepath=out_path, size=os.path.getsize(out_path))
         db_session.add(edited_video)
         project.edited_id = edited_id
+        project.img_link = img_link
         db_session.commit()
 
         return send_file(full_out_path, as_attachment=True)

@@ -19,8 +19,8 @@ from flask import (
 
 def edit_video(upload, project, tags):
     clips = parseJSON(upload.labels, project, tags)
-    out_path = videoEdit(clips, project, upload.filepath)
-    return out_path
+    out_path, img_link  = videoEdit(clips, project, upload.filepath)
+    return out_path, img_link
 
 def parseJSON(data, project, userTags):
     
@@ -171,7 +171,7 @@ def videoEdit(clips, project, local_dir):
     print("Generating subtitles...")
 
     text = project.address1 + " " + project.address2 + "\n" + project.city + " " + project.state + " " + str(project.zip) + "\n" + str(project.numbeds) + " bedrooms " + str(project.numbath) + " bathrooms\n" + "$"+str(round(project.rent,2))
-
+    img_link = ''
     font_size = resolution[1] * 24 / 720
     font_size = round(font_size)
     print(font_size)
@@ -220,7 +220,7 @@ def videoEdit(clips, project, local_dir):
         if count >= 1:
             delete_from_s3(filename, bucket_name=bucket_name)
         # else:
-            # pass image_url to frontend from here
+            img_link = image_url
         
     
 
@@ -240,4 +240,4 @@ def videoEdit(clips, project, local_dir):
             os.makedirs(os.path.dirname(local_dir))
     final_clip.write_videofile(local_dir, codec='libx264', audio_codec='aac', fps=24, threads=4)
     
-    return local_dir
+    return local_dir, img_link
