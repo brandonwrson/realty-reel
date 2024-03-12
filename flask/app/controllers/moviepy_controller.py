@@ -242,10 +242,6 @@ def videoEdit(clips, project, local_dir):
             delete_from_s3(filename, bucket_name=bucket_name)
         else:
             img_link = image_url
-        
-    
-
-    
 
     # Update the status of the project to "Editing Video"
     project.status = "Editing Video"
