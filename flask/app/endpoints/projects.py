@@ -14,7 +14,7 @@ from app.endpoints.auth import load_logged_in_user
 @proj_ns.route('/create', methods=['POST'])
 @proj_ns.doc(params={'proj_name' : 'Project Name', 'address1' : 'Address Line 1', 'address2' : 'Address Line 2', 'city' : 'City', 'state' : 'State', 'zip' : 'Zip Code',
                       'country' : 'Country', 'housetype' : 'House Type', 'numbeds' : 'Number of beds','numbath' : 'Number of baths',
-                        'sqrfoot' : 'Square Footage', 'rent' : 'Rent', 'desc' : 'Description'})
+                        'sqrfoot' : 'Square Footage', 'rent' : 'Rent', 'desc' : 'Description', 'status': 'Status', 'progress': 'Progress'})
 class ProjCreate(Resource):
     def post(self):
         user = g.user
@@ -39,6 +39,8 @@ class ProjCreate(Resource):
         parser.add_argument('sqrfoot', type=int, help='Square Footage')
         parser.add_argument('rent', type=int, help='Rent')
         parser.add_argument('desc', type=str, help='Description')
+        parser.add_argument('status', type=str, help='Status')
+        parser.add_argument('progress', type=int, help='Progress')
         #TODO find a way to mock form data for testing/swagger purposes
         args = parser.parse_args()
         proj_name = args['proj_name']
@@ -54,8 +56,10 @@ class ProjCreate(Resource):
         sqrfoot = args['sqrfoot']
         rent = args['rent']
         desc = args['desc']
+        status = args['status']
+        progress = args['progress']
         error = None
-        project = Project(userId, proj_name, addr1, addr2, city, state, zip, country, housetype, numbeds, numbath, sqrfoot, rent, desc)
+        project = Project(userId, proj_name, addr1, addr2, city, state, zip, country, housetype, numbeds, numbath, sqrfoot, rent, desc, "Processing", 0)
         db_session.add(project)
         db_session.commit()
         if error is None and project is not None:
@@ -100,7 +104,7 @@ class ProjAddRaw(Resource):
 @proj_ns.route('/update', methods=['PUT'])
 @proj_ns.doc(params={'proj_id' : 'Project ID', 'img_link' : 'Image Link', 'proj_name' : 'Project Name', 'address1' : 'Address Line 1', 'address2' : 'Address Line 2', 'city' : 'City', 'state' : 'State', 'zip' : 'Zip Code',
                       'country' : 'Country', 'housetype' : 'House Type', 'numbeds' : 'Number of beds','numbath' : 'Number of baths',
-                        'sqrfoot' : 'Square Footage', 'rent' : 'Rent', 'desc' : 'Description'})
+                        'sqrfoot' : 'Square Footage', 'rent' : 'Rent', 'desc' : 'Description', 'status': 'Status', 'progress': 'Progress'})
 class ProjUpdate(Resource):
     def put(self):
         user = g.user
@@ -126,6 +130,8 @@ class ProjUpdate(Resource):
         parser.add_argument('sqrfoot', type=int, help='Square Footage')
         parser.add_argument('rent', type=int, help='Rent')
         parser.add_argument('desc', type=str, help='Description')
+        parser.add_argument('status', type=str, help='Status')
+        parser.add_argument('progress', type=str, help='Progress')
         args = parser.parse_args()
         
         proj_id = args['proj_id']
@@ -138,7 +144,7 @@ class ProjUpdate(Resource):
         else:
             # Update only the fields that are present in the request
             for field in ['proj_name', 'address1', 'address2', 'city', 'state', 'zip', 'country', 'housetype',
-                          'numbeds', 'numbath', 'sqrfoot', 'rent', 'desc']:
+                          'numbeds', 'numbath', 'sqrfoot', 'rent', 'desc', 'status', 'progress']:
                 if field in args and args[field] is not None:
                     setattr(project, field, args[field])
             db_session.commit()
@@ -184,7 +190,9 @@ class ProjGetter(Resource):
                                 'numbath' : project.numbath,
                                 'sqrfoot' : project.sqrfoot,
                                 'rent' : project.rent,
-                                'desc' : project.desc }, 200)
+                                'desc' : project.desc,
+                                'status' : project.status,
+                                'progress' : project.progress }, 200)
         
 @proj_ns.route('/delete')
 @proj_ns.doc(params={'proj_id' : 'Project ID'})

@@ -8,8 +8,10 @@ import io
 from PIL import Image
 import numpy as np
 from app.controllers.rekognition_controller import upload_to_s3
+from app.models import Project
 from moviepy.editor import *
 import moviepy.video.fx.all as vfx
+from app.ext.db import db_session
 
 from app.controllers.openai_controller import generate_completion
 from app.helpers.aws_helpers import delete_from_s3
@@ -142,10 +144,17 @@ def parseJSON(data, project, userTags):
 
 def videoEdit(clips, project, local_dir):
 
+    project = Project.query.filter_by(proj_id=project.proj_id).first()
+    if project is None:
+        return {"message": "Error project not found!"}, 404
+    
+    project.progress = 5
+    db_session.commit()
+
     video = VideoFileClip(local_dir)
 
     resolution = video.size
-
+    
     if resolution[0] >= resolution[1]:
         video = vfx.crop(video, x_center=resolution[0]/2, y_center=resolution[1]/2, width=(resolution[0]/16)*9, height=resolution[1])
 
@@ -164,18 +173,30 @@ def videoEdit(clips, project, local_dir):
         video = vfx.crop(video, x1=(resolution[0]-(resolution[0]*(9/16)))/2, y1=0, width=resolution[1]*(9/16), height=resolution[1])
     """
     resolution = video.size
-
+    
+        
     # Add clips to list of subclips
     composite_clips = []
     bucket_name = "realtyreel-public-images"
     print("Generating subtitles...")
+    project.status = "Generating Subtitles"
+    db_session.commit()
 
     text = project.address1 + " " + project.address2 + "\n" + project.city + " " + project.state + " " + str(project.zip) + "\n" + str(project.numbeds) + " bedrooms " + str(project.numbath) + " bathrooms\n" + "$"+str(round(project.rent,2))
     img_link = ''
     font_size = resolution[1] * 24 / 720
     font_size = round(font_size)
     print(font_size)
+
+    project.progress = 10
+    db_session.commit()
+
+    numClips = len(clips)
+
     for count, x in enumerate(clips):
+
+        project.progress += 70 // numClips
+        db_session.commit()
 
         # Out of scope of else so it can be used in subtitles section
         real_clip = video.subclip(x[1] / 1000,x[2] / 1000)
@@ -224,6 +245,16 @@ def videoEdit(clips, project, local_dir):
         
     
 
+    
+
+    # Update the status of the project to "Editing Video"
+    project.status = "Editing Video"
+    db_session.commit()
+    print("Editing Video")
+
+    project.progress = 90
+    db_session.commit()
+
     # Concatenate clips
     final_clip = concatenate_videoclips(composite_clips)
 
@@ -233,11 +264,18 @@ def videoEdit(clips, project, local_dir):
     # Create final video
     edited_title = os.path.basename(local_dir)
     edited_title = ".".join(edited_title.split(".")[:-1]) + "_edited.mp4"
+
+    project.progress = 95
+    db_session.commit()
     
     #local_dir = os.path.join(current_app.config['EDITED_FOLDER'], str(user.user_id), edited_title)
     local_dir = os.path.join(current_app.config['EDITED_FOLDER'], edited_title)
     if not os.path.exists(os.path.dirname(local_dir)):
             os.makedirs(os.path.dirname(local_dir))
     final_clip.write_videofile(local_dir, codec='libx264', audio_codec='aac', fps=24, threads=4)
+
+    project.progress = 100
+    project.status = "Complete"
+    db_session.commit()
     
     return local_dir, img_link
