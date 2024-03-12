@@ -102,7 +102,7 @@ class ProjAddRaw(Resource):
                             }, 201)
 
 @proj_ns.route('/update', methods=['PUT'])
-@proj_ns.doc(params={'proj_id' : 'Project ID', 'proj_name' : 'Project Name', 'address1' : 'Address Line 1', 'address2' : 'Address Line 2', 'city' : 'City', 'state' : 'State', 'zip' : 'Zip Code',
+@proj_ns.doc(params={'proj_id' : 'Project ID', 'img_link' : 'Image Link', 'proj_name' : 'Project Name', 'address1' : 'Address Line 1', 'address2' : 'Address Line 2', 'city' : 'City', 'state' : 'State', 'zip' : 'Zip Code',
                       'country' : 'Country', 'housetype' : 'House Type', 'numbeds' : 'Number of beds','numbath' : 'Number of baths',
                         'sqrfoot' : 'Square Footage', 'rent' : 'Rent', 'desc' : 'Description', 'status': 'Status', 'progress': 'Progress'})
 class ProjUpdate(Resource):
@@ -116,6 +116,7 @@ class ProjUpdate(Resource):
             return {'message' : 'Not Authorized!'}, 401
         parser = reqparse.RequestParser()
         parser.add_argument('proj_id', type=int, help='Project ID', location='args', required=True)
+        parser.add_argument('img_link', type=str, help='Image Link')
         parser.add_argument('proj_name', type=str, help='Project Name')
         parser.add_argument('address1', type=str, help='Address Line 1')
         parser.add_argument('address2', type=str, help='Address Line 2')
@@ -176,6 +177,7 @@ class ProjGetter(Resource):
                                 'user_id' : project.user_id, #TODO eventually remove this, just for debugging
                                 'raw_id' : project.raw_id, 
                                 'edited_id' : project.edited_id,
+                                'img_link' : project.img_link,
                                 'proj_name': project.proj_name,
                                 'address1' : project.address1,
                                 'address2' : project.address2,
