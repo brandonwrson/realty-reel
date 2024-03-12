@@ -43,7 +43,7 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
                 name: project.name,
                 status: project.status,
                 progress: project.progress, // Placeholder value, adjust as needed
-                image: "Placeholder", // Placeholder value, adjust as needed
+                image: project.img_link, // Placeholder value, adjust as needed
                 id: project.id,
             }));
             updateProjects(projectsMapped); // Update the state with the mapped projects
@@ -145,7 +145,11 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
                                         onDelete={() =>
                                             handleDeletePress(project.id)
                                         }
-                                        image={tempImage}
+                                        image={
+                                            project.image
+                                                ? project.image
+                                                : tempImage
+                                        }
                                         title={project.name}
                                         status={project.status}
                                         progress={project.progress / 100}
