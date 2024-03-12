@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { View, Text, Image, StyleSheet, TouchableOpacity } from "react-native";
 import DashedButton from "../input/buttons/DashedButton";
 import ProjectThumbnail from "../projectThumbnail/ProjectThumbnail";
@@ -33,27 +33,43 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
     const [projectName, setProjectName] = useState("");
     const [showProject, setShowProject] = useState(false);
 
+    const shouldFetch = useRef(false);
+
     const fetchProjects = async () => {
         try {
             const fetchedProjects = await getAllProjects();
             console.log(fetchedProjects);
             const projectsMapped = fetchedProjects.map((project: any) => ({
                 name: project.name,
-                status: "Placeholder", // Placeholder value
+                status: project.status,
                 progress: 0, // Placeholder value, adjust as needed
                 image: "Placeholder", // Placeholder value, adjust as needed
                 id: project.id,
             }));
             updateProjects(projectsMapped); // Update the state with the mapped projects
             console.log(projects);
+
+            // Update shouldFetch based on the new projects
+            shouldFetch.current = projectsMapped.some(
+                (project: Project) => project.status !== "Complete"
+            );
         } catch (error) {
             console.error("Failed to fetch projects:", error);
-            // Handle the error appropriately
+            // Handle error appropriately
         }
     };
 
     useEffect(() => {
-        fetchProjects();
+        fetchProjects(); // Initial fetch when component mounts
+
+        const interval = setInterval(() => {
+            if (shouldFetch.current) {
+                fetchProjects();
+            }
+        }, 5000); // 10000 milliseconds = 10 seconds
+
+        // Cleanup interval on component unmount
+        return () => clearInterval(interval);
     }, []);
 
     const handleProjectThumbnailPress = async (project_id: string) => {
@@ -131,7 +147,7 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
                                         }
                                         image={tempImage}
                                         title={project.name}
-                                        status={"Processing"}
+                                        status={project.status}
                                         progress={0.5}
                                     />
                                 ))

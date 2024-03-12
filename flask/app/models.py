@@ -120,9 +120,10 @@ class Project(Base):
     sqrfoot = Column(Integer)
     rent = Column(Float)
     desc = Column(String(1000))
+    status = Column(String(1000))
 
 
-    def __init__(self, user_id, proj_name=None, address1=None, address2=None, city=None, state=None, zip=None, country=None, housetype=None, numbeds=None, numbath=None, sqrfoot=None, rent=None, desc=None):
+    def __init__(self, user_id, proj_name=None, address1=None, address2=None, city=None, state=None, zip=None, country=None, housetype=None, numbeds=None, numbath=None, sqrfoot=None, rent=None, desc=None, status=None):
         self.user_id = user_id
         self.raw_id = None
         self.edited_id = None
@@ -139,6 +140,7 @@ class Project(Base):
         self.sqrfoot = sqrfoot
         self.rent = rent
         self.desc = desc
+        self.status = status
 
     def __repr__(self):
         return json.dumps(self.json())
@@ -146,5 +148,5 @@ class Project(Base):
     def json(self):
         return {'id' : self.proj_id, 'user' : self.user_id, 'raw' : self.raw_id, 'edited' : self.edited_id, 'name': self.proj_name, 'address1' : self.address1, 'address2' : self.address2, 'city' : self.city,
                  'state' : self.state, 'zip' : self.zip, 'country' : self.country, 'housetype' : self.housetype, 'numbeds' : self.numbeds,
-                   'numbath' : self.numbath, 'sqrfoot' : self.sqrfoot, 'rent' : self.rent, 'desc' : self.desc}
+                   'numbath' : self.numbath, 'sqrfoot' : self.sqrfoot, 'rent' : self.rent, 'desc' : self.desc, "status": self.status}
 

@@ -71,6 +71,9 @@ class EditVideo(Resource):
         proj_id = args['project_id']
         
         project = Project.query.filter_by(proj_id=proj_id).first()
+        if project is None:
+            return {"message": "Error project not found!"}, 404
+        
         raw_id = project.raw_id
         upload = Raw.query.filter_by(raw_id=raw_id).first()
         if upload is None:
@@ -93,7 +96,10 @@ class EditVideo(Resource):
         edited_video = Raw(hash=edited_id, user=user, filepath=out_path, size=os.path.getsize(out_path))
         db_session.add(edited_video)
         project.edited_id = edited_id
+        # Make sure to commit the changes after updating the project status
         db_session.commit()
 
-        return send_file(full_out_path, as_attachment=True)
+        # Update the status of the project to "Complete"
+        project.status = "Complete"
 
+        return send_file(full_out_path, as_attachment=True)
