@@ -147,6 +147,25 @@ def videoEdit(clips, project, local_dir):
     video = VideoFileClip(local_dir)
 
     resolution = video.size
+    
+    if resolution[0] >= resolution[1]:
+        video = vfx.crop(video, x_center=resolution[0]/2, y_center=resolution[1]/2, width=(resolution[0]/16)*9, height=resolution[1])
+
+    elif resolution[1] > resolution[0]:
+        video = vfx.crop(video, x_center=resolution[0]/2, y_center=resolution[1]/2, width=resolution[0], height=resolution[0]/9*16)
+
+    """
+    # If vertical video, ensure it outputs as vertical
+    if video.rotation == 90:
+        video = video.resize(video.size[::-1])
+        video.rotation = 0
+
+    elif video.rotation == 0:
+        resolution = video.size
+        print(resolution)
+        video = vfx.crop(video, x1=(resolution[0]-(resolution[0]*(9/16)))/2, y1=0, width=resolution[1]*(9/16), height=resolution[1])
+    """
+    resolution = video.size
 
     project = Project.query.filter_by(proj_id=project.proj_id).first()
     if project is None:
@@ -166,8 +185,7 @@ def videoEdit(clips, project, local_dir):
     font_size = resolution[1] * 24 / 720
     font_size = round(font_size)
     print(font_size)
-
-    for x in clips:
+    for count, x in enumerate(clips):
 
         # Out of scope of else so it can be used in subtitles section
         real_clip = video.subclip(x[1] / 1000,x[2] / 1000)
@@ -187,7 +205,6 @@ def videoEdit(clips, project, local_dir):
         upload_to_s3(bucket_name=bucket_name, object_filename=filename, image=img_byte_arr)
         # Generate subtitles through S3 url and using OpenAI
         image_url = f"https://{bucket_name}.s3.us-west-1.amazonaws.com/{filename}"
-        
         txt_clip2 = TextClip(text, font='Arial', fontsize=font_size, color='white', method="caption",size=video.size).set_position((0,-0.4), relative=True).set_duration(real_clip.duration)
 
         if x[0] != "Speed":
@@ -210,7 +227,12 @@ def videoEdit(clips, project, local_dir):
         
         
         # Delete from S3
-        delete_from_s3(filename, bucket_name=bucket_name)
+        if count >= 1:
+            delete_from_s3(filename, bucket_name=bucket_name)
+        # else:
+            # pass image_url to frontend from here
+        
+    
 
     
 
