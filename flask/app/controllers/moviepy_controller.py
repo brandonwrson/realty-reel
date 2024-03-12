@@ -144,6 +144,13 @@ def parseJSON(data, project, userTags):
 
 def videoEdit(clips, project, local_dir):
 
+    project = Project.query.filter_by(proj_id=project.proj_id).first()
+    if project is None:
+        return {"message": "Error project not found!"}, 404
+    
+    project.progress = 5
+    db_session.commit()
+
     video = VideoFileClip(local_dir)
 
     resolution = video.size
@@ -166,11 +173,6 @@ def videoEdit(clips, project, local_dir):
         video = vfx.crop(video, x1=(resolution[0]-(resolution[0]*(9/16)))/2, y1=0, width=resolution[1]*(9/16), height=resolution[1])
     """
     resolution = video.size
-
-    project = Project.query.filter_by(proj_id=project.proj_id).first()
-    if project is None:
-        return {"message": "Error project not found!"}, 404
-    
     
         
     # Add clips to list of subclips
@@ -185,7 +187,16 @@ def videoEdit(clips, project, local_dir):
     font_size = resolution[1] * 24 / 720
     font_size = round(font_size)
     print(font_size)
+
+    project.progress = 10
+    db_session.commit()
+
+    numClips = len(clips)
+
     for count, x in enumerate(clips):
+
+        project.progress += 70 // numClips
+        db_session.commit()
 
         # Out of scope of else so it can be used in subtitles section
         real_clip = video.subclip(x[1] / 1000,x[2] / 1000)
@@ -241,6 +252,9 @@ def videoEdit(clips, project, local_dir):
     db_session.commit()
     print("Editing Video")
 
+    project.progress = 90
+    db_session.commit()
+
     # Concatenate clips
     final_clip = concatenate_videoclips(composite_clips)
 
@@ -250,6 +264,9 @@ def videoEdit(clips, project, local_dir):
     # Create final video
     edited_title = os.path.basename(local_dir)
     edited_title = ".".join(edited_title.split(".")[:-1]) + "_edited.mp4"
+
+    project.progress = 95
+    db_session.commit()
     
     #local_dir = os.path.join(current_app.config['EDITED_FOLDER'], str(user.user_id), edited_title)
     local_dir = os.path.join(current_app.config['EDITED_FOLDER'], edited_title)
@@ -257,6 +274,7 @@ def videoEdit(clips, project, local_dir):
             os.makedirs(os.path.dirname(local_dir))
     final_clip.write_videofile(local_dir, codec='libx264', audio_codec='aac', fps=24, threads=4)
 
+    project.progress = 100
     project.status = "Complete"
     db_session.commit()
     

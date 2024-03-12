@@ -13,9 +13,9 @@ import FontAwesome from "react-native-vector-icons/FontAwesome";
 interface ProjectThumbnailProps {
     image: string;
     id: string;
-    title?: string;
-    progress?: number; // Between 0 and 1
-    status?: string;
+    title: string;
+    progress: number;
+    status: string;
     onPress?: () => void;
     onDelete?: () => void;
     errors?: any;
@@ -56,15 +56,7 @@ const ProjectThumbnail: React.FC<ProjectThumbnailProps> = ({
                     {status !== "Complete" ? (
                         <View style={styles.overlay}>
                             <ProgressBar
-                                progress={
-                                    status === "Processing"
-                                        ? 0.25
-                                        : status === "Generating Subtitles"
-                                        ? 0.5
-                                        : status === "Editing Video"
-                                        ? 0.9
-                                        : 0
-                                }
+                                progress={progress}
                                 style={styles.progressBar}
                                 width={null}
                                 height={3}

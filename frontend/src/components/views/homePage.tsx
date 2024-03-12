@@ -42,7 +42,7 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
             const projectsMapped = fetchedProjects.map((project: any) => ({
                 name: project.name,
                 status: project.status,
-                progress: 0, // Placeholder value, adjust as needed
+                progress: project.progress, // Placeholder value, adjust as needed
                 image: "Placeholder", // Placeholder value, adjust as needed
                 id: project.id,
             }));
@@ -148,7 +148,7 @@ const HomePage = ({ firstName, userId, onNewCampaignPress }: HomePageProps) => {
                                         image={tempImage}
                                         title={project.name}
                                         status={project.status}
-                                        progress={0.5}
+                                        progress={project.progress / 100}
                                     />
                                 ))
                             )}
