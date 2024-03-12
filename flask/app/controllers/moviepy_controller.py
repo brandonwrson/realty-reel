@@ -219,7 +219,7 @@ def videoEdit(clips, project, local_dir):
         # Delete from S3
         if count >= 1:
             delete_from_s3(filename, bucket_name=bucket_name)
-        # else:
+        else:
             img_link = image_url
         
     
