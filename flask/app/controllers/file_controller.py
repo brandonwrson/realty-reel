@@ -78,12 +78,12 @@ def set_labels(upload):
     print(f"job_id: {job_id}")
     
     label_data = get_rekognition_labels(job_id)
-    if 'Labels' not in label_data:
+    print("Rekognition complete!")
+    
+    if not isinstance(label_data, list) or len(label_data) == 0:
         return None
     
-    print("Rekognition complete!")
-    upload.labels = label_data['Labels']
-    
+    upload.labels = label_data
     print("Set tags in database!")
     
     delete_from_s3(s3_filename, s3_bucket_name)
@@ -94,7 +94,6 @@ def set_labels(upload):
 '''
 Returns True if file still exists (counter > 0). 
 False if file was deleted (counter == 0)
-
 '''
 def delete_file(raw):
     if not raw.remove():
