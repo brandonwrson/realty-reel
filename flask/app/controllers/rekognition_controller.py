@@ -45,24 +45,26 @@ def get_rekognition_labels(job_id):
     out = []
     next_token = ''
     while True:
-        print(f"Getting new page of labels")
         response = rekognition_client.get_label_detection(
             JobId=job_id,
             AggregateBy="SEGMENTS",
             SortBy="TIMESTAMP",
-            MaxResults=50,
+            MaxResults=500,
             NextToken=next_token,
         )
         if response['JobStatus'] == 'SUCCEEDED':
-            print(f'Adding {len(response["Labels"])} labels')
             out.extend(response['Labels'])
+            print(f'Added {len(response["Labels"])} labels. Total: {len(out)}')
             
+            next_token = response.get('NextToken', '')
+            if len(next_token) == 0:
+                break
+            else:
+                continue
+                        
         elif response['JobStatus'] == 'FAILED':
-            return {'JobStatus': 'FAILED'}, 500
-        
-        next_token = response.get('NextToken', '')
-        if len(next_token) == 0:
-            break
-        
+            print(f'Rekognition failed')
+            return {'JobStatus': 'FAILED'}, 500     
+
         time.sleep(5)
     return out
