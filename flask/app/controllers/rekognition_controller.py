@@ -42,18 +42,29 @@ def upload_to_s3(bucket_name, object_filename, image):
 
 def get_rekognition_labels(job_id):
     rekognition_client = get_rekognition_client()
-    out = {}
+    out = []
+    next_token = ''
     while True:
         response = rekognition_client.get_label_detection(
             JobId=job_id,
             AggregateBy="SEGMENTS",
             SortBy="TIMESTAMP",
+            MaxResults=500,
+            NextToken=next_token,
         )
         if response['JobStatus'] == 'SUCCEEDED':
-            out = {'Labels': response['Labels']}
-            break
+            out.extend(response['Labels'])
+            print(f'Added {len(response["Labels"])} labels. Total: {len(out)}')
+            
+            next_token = response.get('NextToken', '')
+            if len(next_token) == 0:
+                break
+            else:
+                continue
+                        
         elif response['JobStatus'] == 'FAILED':
-            out = {'JobStatus': 'FAILED'}, 500
-            break
+            print(f'Rekognition failed')
+            return {'JobStatus': 'FAILED'}, 500     
+
         time.sleep(5)
     return out

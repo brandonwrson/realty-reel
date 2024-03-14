@@ -182,7 +182,7 @@ def videoEdit(clips, project, local_dir):
     project.status = "Generating Subtitles"
     db_session.commit()
 
-    text = project.address1 + " " + project.address2 + "\n" + project.city + " " + project.state + " " + str(project.zip) + "\n" + str(project.numbeds) + " bedrooms " + str(project.numbath) + " bathrooms\n" + "$"+str(round(project.rent,2))
+    text = f'{project.address1} {project.address2}\n{project.city} {project.state} {project.zip}\n{project.numbeds} bedrooms {project.numbath} bathrooms\n${round(project.rent,2):.2f}'
     img_link = ''
     font_size = resolution[1] * 24 / 720
     font_size = round(font_size)
