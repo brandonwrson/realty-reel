@@ -1,5 +1,11 @@
 import React from "react";
-import { View, Text, TextInput as RNTextInput, StyleSheet, Platform } from "react-native";
+import {
+    View,
+    Text,
+    TextInput as RNTextInput,
+    StyleSheet,
+    Platform,
+} from "react-native";
 
 interface TextInputProps {
     title: string;
@@ -48,7 +54,7 @@ const TextInput: React.FC<TextInputProps> = ({
                     ]}
                     placeholder={hint}
                     placeholderTextColor="#696969"
-                    defaultValue={defaultValue}
+                    value={defaultValue}
                     onChangeText={onChangeText}
                 />
                 {unit && <Text style={styles.unit}>{unit}</Text>}
@@ -106,9 +112,9 @@ const styles = StyleSheet.create({
         flexGrow: 1,
         width: "85%",
         ...Platform.select({
-              web: {
-                outlineStyle: 'none'
-              }
+            web: {
+                outlineStyle: "none",
+            },
         }),
     },
     money: {

@@ -27,7 +27,6 @@ const Select: React.FC<SelectProps> = ({
     items,
     onValueChange,
 }) => {
-
     return (
         <View style={styles.container}>
             <Text style={styles.title}>
@@ -47,8 +46,9 @@ const Select: React.FC<SelectProps> = ({
                 <RNPickerSelect
                     onValueChange={(value) => onValueChange(value)}
                     items={items}
-                    style={pickerStyle} 
-                    placeholder={{label: "Select one", value: ""}}
+                    style={pickerStyle}
+                    value={defaultValue} // Pass the current value here
+                    placeholder={{ label: "Select one", value: "" }}
                 />
             </View>
             {error && touched && <Text style={styles.errorText}>{error}</Text>}
@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
         color: "#FFF",
         outlineStyle: "none",
         outlineWidth: 0,
-        minHeight: 30
+        minHeight: 30,
     },
     inputError: {
         borderColor: "red",
@@ -109,11 +109,11 @@ const styles = StyleSheet.create({
 
 const pickerStyle = StyleSheet.create({
     inputIOS: {
-        color: 'white',
-        padding: 10
+        color: "white",
+        padding: 10,
     },
     inputAndroid: {
-        color: 'white',
+        color: "white",
     },
     inputWeb: {
         flex: 1,
@@ -127,7 +127,7 @@ const pickerStyle = StyleSheet.create({
         borderRadius: 10,
     },
     placeholder: {
-        color: "#696969"
+        color: "#696969",
     },
     viewContainer: {
         flex: 1,
